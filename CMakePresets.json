@@ -1,0 +1,33 @@
+{
+  "version": 13,
+  "configurePresets": [
+    {
+      "name": "wasmDebug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/debug",
+      "toolchainFile": "${sourceDir}/CMakeWasmToolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "wasmRelease",
+      "inherits": "wasmDebug",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "wasmDebug",
+      "configurePreset": "wasmDebug"
+    },
+    {
+      "name": "wasmRelease",
+      "configurePreset": "wasmRelease"
+    }
+  ]
+}

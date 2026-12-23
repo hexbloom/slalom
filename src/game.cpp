@@ -9,20 +9,14 @@
 extern "C" WASM_IMPORT("env", "jsConsoleLog")
 void jsConsoleLog(int value);
 
-extern "C" WASM_EXPORT("initGame")
-void initGame()
+extern "C" WASM_EXPORT("init")
+void init()
 {
     jsConsoleLog(100);
 }
 
-extern "C" WASM_EXPORT("updateGame")
-void updateGame(float dt)
+extern "C" WASM_EXPORT("update")
+void update(float dt)
 {
     (void)dt;
-}
-
-extern "C" WASM_EXPORT("deinitGame")
-void deinitGame()
-{
-    jsConsoleLog(200);
 }

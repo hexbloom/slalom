@@ -1,4 +1,4 @@
-const canvas = document.getElementById("game");
+const canvas = document.getElementById("gameCanvas");
 
 var env = {
     jsConsoleLog: function(val) {
@@ -6,10 +6,18 @@ var env = {
     }
 };
 
-
 async function main() {
     const wasm = await WebAssembly.instantiateStreaming(fetch("game.wasm"), { env });
-    console.log("WASM loaded:", wasm.instance);
+
+    const game = wasm.instance.exports;
+    game.init(); 
+    
+    function frame(time) {
+        game.update(time);
+        requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
 };
 
 main();

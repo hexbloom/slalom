@@ -1,19 +1,38 @@
-const canvas = document.getElementById("gameCanvas");
+let wasm = undefined;
 
 var env = {
-    jsConsoleLog: function(val) {
-        console.log(val);
+    jsConsoleLog: function(level, msg, len) {
+        const bytes = new Uint8Array(wasm.memory.buffer, msg, len);
+        const txt = new TextDecoder().decode(bytes);
+
+        switch (level) {
+            case 0:
+                console.debug(txt);
+                break;
+            case 1: 
+                console.info(txt);
+                break;
+            case 2:
+                console.warn(txt);
+                break;
+            case 3:
+                console.error(txt);
+                break;
+            default:
+                console.log(txt);
+                break;
+        }
     }
 };
 
 async function main() {
-    const wasm = await WebAssembly.instantiateStreaming(fetch("game.wasm"), { env });
+    const result = await WebAssembly.instantiateStreaming(fetch("game.wasm"), { env });
+    wasm = result.instance.exports;
 
-    const game = wasm.instance.exports;
-    game.init(); 
+    wasm.initGame(); 
     
     function frame(time) {
-        game.update(time);
+        wasm.updateGame(time);
         requestAnimationFrame(frame);
     }
 

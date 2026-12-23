@@ -22,9 +22,9 @@ void initGame()
 }
 
 extern "C" WASM_EXPORT("updateGame")
-void updateGame(float dt)
+void updateGame(float jsTime)
 {
-    (void)dt;
+    (void)jsTime;
 }
 
 namespace Game {

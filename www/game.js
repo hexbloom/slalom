@@ -1,9 +1,10 @@
 let wasm = undefined;
+const textDecoder = new TextDecoder();
 
 var env = {
     jsConsoleLog: function(level, msg, len) {
         const bytes = new Uint8Array(wasm.memory.buffer, msg, len);
-        const txt = new TextDecoder().decode(bytes);
+        const txt = textDecoder.decode(bytes);
 
         switch (level) {
             case 0:

@@ -1,26 +1,26 @@
 #include "core.h"
 
 namespace Game {
-    int strlen(const char* str, int maxlen) {
-        if (str == nullptr) {
+    int strlen(const char* str, int maxLen) {
+        if (str == nullptr || maxLen <= 0) {
             return 0;
         }
 
-        for (int i = 0; i < maxlen; ++i) {
+        for (int i = 0; i < maxLen; ++i) {
             if (str[i] == '\0') {
                 return i;
             }
         }
 
-        return maxlen;
+        return maxLen;
     }
 
-    bool strcmp(const char* a, const char* b, int maxlen) {
-        if (a == nullptr || b == nullptr) {
+    bool strcmp(const char* a, const char* b, int maxLen) {
+        if (a == nullptr || b == nullptr || maxLen <= 0) {
             return false;
         }
 
-        for (int i = 0; i < maxlen; ++i) {
+        for (int i = 0; i < maxLen; ++i) {
             if (a[i] != b[i]) {
                 return false;
             }

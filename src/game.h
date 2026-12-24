@@ -3,19 +3,20 @@
 #include "mem.h"
 
 namespace Game {
-    class GameState {
-    public:
-        GameState() : mMem() {}
 
-        static void bootstrap();
-        static GameState& get();
+class GameState {
+public:
+    GameState() : mMem() {}
 
-        void init();
-        void update(float time);
-    private:
-        static GameState sInstance;
+    static void bootstrap();
+    static GameState& get();
 
-        Mem mMem;
-    };
+    void init();
+    void update(float time);
+private:
+    static GameState sInstance;
+
+    Mem mMem;
+};
 
 }

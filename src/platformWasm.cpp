@@ -61,7 +61,7 @@ namespace Game {
             return nullptr;
         }
 
-        usize numPages = (size / PAGE_SIZE) + ((size & (PAGE_SIZE - 1)) != 0); // round up
+        usize numPages = (size / PAGE_SIZE) + ((size % PAGE_SIZE) != 0); // round up
         usize basePage = __builtin_wasm_memory_grow(0, numPages);
         if (basePage == static_cast<usize>(-1)) {
             errPush("alloc", "wasm memory grow failed");

@@ -3,18 +3,18 @@
 
 namespace Game {
     void logDebug(const char* msg) {
-        logPlatform(LogLevel::Debug, msg);
+        platformLog(LogLevel::Debug, msg);
     }
 
     void logInfo(const char* msg) {
-        logPlatform(LogLevel::Info, msg);
+        platformLog(LogLevel::Info, msg);
     }
 
     void logWarn(const char* msg) {
-        logPlatform(LogLevel::Warn, msg);
+        platformLog(LogLevel::Warn, msg);
     }
 
     void logErr(const char* msg) {
-        logPlatform(LogLevel::Err, msg);
+        platformLog(LogLevel::Err, msg);
     }
 }

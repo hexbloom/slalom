@@ -4,8 +4,11 @@ project(Slalom LANGUAGES CXX)
 
 add_executable(game
     src/core.cpp
+    src/err.cpp
+    src/game.cpp
     src/log.cpp
-    src/wasm.cpp
+    src/mem.cpp
+    src/platformWasm.cpp
 )
 
 set_target_properties(game PROPERTIES
@@ -20,6 +23,7 @@ target_compile_options(game PRIVATE
     -Wall
     -Wextra
     -Wpedantic
+    -Werror
     $<$<CONFIG:Debug>:-O0>
     $<$<CONFIG:Debug>:-g>
     $<$<CONFIG:Release>:-O2>

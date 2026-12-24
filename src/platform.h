@@ -1,7 +1,9 @@
 #pragma once
 
+#include "core.h"
 #include "log.h"
 
 namespace Game {
-    void logPlatform(LogLevel level, const char* msg);
+    void* platformAlloc(usize size, usize align);
+    void platformLog(LogLevel level, const char* msg);
 }

@@ -1,3 +1,6 @@
+const RESULT_SUCCESS = 1;
+const RESULT_FAILURE = 0;
+
 let wasm = undefined;
 const textDecoder = new TextDecoder();
 
@@ -30,10 +33,14 @@ async function main() {
     const result = await WebAssembly.instantiateStreaming(fetch("game.wasm"), { env });
     wasm = result.instance.exports;
 
-    wasm.initGame(); 
+    if (wasm.initGame() == RESULT_FAILURE) {
+        return;
+    }
     
     function frame(time) {
-        wasm.updateGame(time);
+        if (wasm.updateGame(time) == RESULT_FAILURE) {
+            return;
+        }
         requestAnimationFrame(frame);
     }
 

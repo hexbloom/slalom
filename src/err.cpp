@@ -4,7 +4,7 @@
 
 namespace Game {
     constexpr int ERR_CAPACITY = 16;
-    static Err sErrData[ERR_CAPACITY];
+    static const char* sErrIds[ERR_CAPACITY];
     static int sErrCount = 0;
 
     bool errExists() {
@@ -14,21 +14,21 @@ namespace Game {
     bool errExists(const char* id) {
         constexpr int ERR_ID_MAX_LEN = 64;
         for (int i = 0; i < sErrCount; ++i) {
-            if (strcmp(id, sErrData[i].id, ERR_ID_MAX_LEN)) {
+            if (strcmp(id, sErrIds[i], ERR_ID_MAX_LEN)) {
                 return true;
             }
         }
         return false;
     }
 
-    void errPush(const char* id, const char* msg) {
-        logErr(msg);
+    void errPush(const char* id, const Str& msg) {
+        logStr(LogLevel::Err, msg);
 
         if (sErrCount >= ERR_CAPACITY) {
             logWarn("exceeded err capacity");
             return;
         }
-        sErrData[sErrCount] = { id, msg };
+        sErrIds[sErrCount] = id;
         sErrCount++; 
     }
 }

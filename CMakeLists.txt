@@ -9,6 +9,7 @@ add_executable(game
     src/log.cpp
     src/mem.cpp
     src/platformWasm.cpp
+    src/str.cpp
 )
 
 set_target_properties(game PROPERTIES

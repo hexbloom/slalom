@@ -71,8 +71,7 @@ namespace Game {
         return reinterpret_cast<void*>(basePage * PAGE_SIZE);
     }
     
-    void platformLog(LogLevel level, const char* msg) {
-        constexpr int MAX_CONSOLE_LOG_LEN = 4096;
-        jsConsoleLog(static_cast<int>(level), msg, strlen(msg, MAX_CONSOLE_LOG_LEN));
+    void platformLog(LogLevel level, const char* msg, int len) {
+        jsConsoleLog(static_cast<int>(level), msg, len);
     }
 }

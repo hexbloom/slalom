@@ -5,5 +5,5 @@
 
 namespace Game {
     void* platformAlloc(usize size, usize align);
-    void platformLog(LogLevel level, const char* msg);
+    void platformLog(LogLevel level, const char* msg, int len);
 }

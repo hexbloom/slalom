@@ -55,14 +55,18 @@ int updateGame(float jsTime)
 namespace Game {
     void* platformAlloc(usize size, usize align) {
         constexpr usize PAGE_SIZE = 64 * 1024;
-        usize numPages = (size + PAGE_SIZE - 1) / PAGE_SIZE; // round up
 
-        usize base = __builtin_wasm_memory_grow(0, numPages);
-        if (base == static_cast<usize>(-1)) {
+        if (size == 0 || align == 0 || !isPowerOfTwo(align) || align > PAGE_SIZE) {
             return nullptr;
         }
 
-        return reinterpret_cast<void*>(alignUp(base * PAGE_SIZE, align));
+        usize numPages = (size / PAGE_SIZE) + ((size & (PAGE_SIZE - 1)) != 0); // round up
+        usize basePage = __builtin_wasm_memory_grow(0, numPages);
+        if (basePage == static_cast<usize>(-1)) {
+            return nullptr;
+        }
+
+        return reinterpret_cast<void*>(basePage * PAGE_SIZE);
     }
     
     void platformLog(LogLevel level, const char* msg) {

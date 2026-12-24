@@ -1,11 +1,6 @@
 #include "core.h"
 
 namespace Game {
-    // assumes align is power of two
-    usize alignUp(usize val, usize align) {
-        return (val + align - 1) & ~(align - 1);
-    }
-
     int strlen(const char* str, int maxlen) {
         if (str == nullptr) {
             return 0;
@@ -36,5 +31,9 @@ namespace Game {
         }
 
         return true;
+    }
+
+    bool isPowerOfTwo(usize val) {
+        return (val & (val - 1)) == 0;
     }
 }

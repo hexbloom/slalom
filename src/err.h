@@ -4,18 +4,27 @@
 
 namespace Game {
 
+constexpr int ERR_MSG_MAX_LEN = 64;
+
+struct Err {
+    const char* id;
+    char msg[ERR_MSG_MAX_LEN];
+};
+
 bool errExists();
 bool errExists(const char* id);
 
-void errPush(const char* id, const Str& msg);
+void errPush(const Err& err);
 
 template<typename ...Args>
 void errPush(const char* id, const Args&... args) {
-    constexpr int ERR_MSG_MAX_LEN = 4096;
-    char buf[ERR_MSG_MAX_LEN];
-    Str msg(buf, ERR_MSG_MAX_LEN);
-    (strAppend(msg, args), ...);
-    errPush(id, msg);
+    Err err;
+    err.id = id;
+
+    Str str(err.msg, ERR_MSG_MAX_LEN);
+    (strAppend(str, args), ...);
+    
+    errPush(err);
 }
 
 }

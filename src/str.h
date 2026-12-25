@@ -21,7 +21,25 @@ private:
 };
 
 // freestanding append functions allows user code to add append overrides
-void strAppend(Str& str, char c);
-void strAppend(Str& str, const char* cStr);
+void strAppend(Str& str, char val);
+void strAppend(Str& str, const char* val);
+
+void strAppend(Str& str, bool val);
+void strAppend(Str& str, signed char val);
+void strAppend(Str& str, unsigned char val);
+
+void strAppend(Str& str, short val);
+void strAppend(Str& str, unsigned short val);
+
+void strAppend(Str& str, int val);
+void strAppend(Str& str, unsigned int val);
+
+void strAppend(Str& str, long val);
+void strAppend(Str& str, unsigned long val);
+
+void strAppend(Str& str, long long val);
+void strAppend(Str& str, unsigned long long val);
+
+void strAppend(Str& str, const void* val);
 
 }

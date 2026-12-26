@@ -40,6 +40,9 @@ void strAppend(Str& str, unsigned long val);
 void strAppend(Str& str, long long val);
 void strAppend(Str& str, unsigned long long val);
 
+void strAppend(Str& str, float val);
+void strAppend(Str& str, double val);
+
 void strAppend(Str& str, const void* val);
 
 }

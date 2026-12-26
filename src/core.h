@@ -1,6 +1,6 @@
 #pragma once
 
-#include "platformTypes.h"
+#include "types.h"
 
 namespace Game {
 

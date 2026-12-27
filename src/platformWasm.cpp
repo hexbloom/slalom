@@ -17,6 +17,9 @@ using namespace Game;
 constexpr int RESULT_SUCCESS = 1;
 constexpr int RESULT_FAILURE = 0;
 
+extern "C" WASM_IMPORT("env", "jsBootstrap")
+int jsBootstrap();
+
 extern "C" WASM_IMPORT("env", "jsConsoleLog")
 void jsConsoleLog(int level, const char* msg, int len);
 
@@ -26,9 +29,19 @@ f64 jsGetTime();
 extern "C" WASM_IMPORT("env", "jsGetInputMask")
 u8 jsGetInputMask();
 
-extern "C" WASM_EXPORT("initGame")
-int initGame()
+extern "C" WASM_IMPORT("env", "jsClearColor")
+void jsClearColor(float r, float g, float b, float a);
+
+extern "C" WASM_IMPORT("env", "jsClear")
+u8 jsClear();
+
+extern "C" WASM_EXPORT("init")
+int init()
 {
+    if (jsBootstrap() == RESULT_FAILURE) {
+        return RESULT_FAILURE;
+    }
+
     GameState::bootstrap();
 
     if (errExists()) {
@@ -45,8 +58,8 @@ int initGame()
     return RESULT_SUCCESS;
 }
 
-extern "C" WASM_EXPORT("updateGame")
-int updateGame()
+extern "C" WASM_EXPORT("update")
+int update()
 {
     GameState& game = GameState::get();
     game.update();
@@ -88,6 +101,14 @@ f64 platformGetTime() {
 
 InputMask platformGetInputMask() {
     return InputMask(jsGetInputMask());
+}
+
+void platformClearColor(float r, float g, float b, float a) {
+    jsClearColor(r, g, b, a);
+}
+
+void platformClear() {
+    jsClear();
 }
 
 }

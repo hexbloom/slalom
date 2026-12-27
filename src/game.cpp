@@ -21,6 +21,7 @@ GameState& GameState::get() {
 }
 
 void GameState::init() {
+    mGfx.init();
     mPrevTime = platformGetTime();
 }
 
@@ -53,7 +54,7 @@ void GameState::sim() {
 }
 
 void GameState::pres() {
-
+    mGfx.render();
 }
 
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "gfx.h"
 #include "input.h"
 #include "mem.h"
 
@@ -7,7 +8,7 @@ namespace Game {
 
 class GameState {
 public:
-    GameState() : mMem(), mInput(), mPrevTime(0), mAccumulator(0) {}
+    GameState() : mMem(), mInput(), mGfx(), mPrevTime(0), mAccumulator(0) {}
 
     static void bootstrap();
     static GameState& get();
@@ -22,6 +23,7 @@ private:
 
     Mem mMem;
     Input mInput;
+    Gfx mGfx;
     f64 mPrevTime;
     f64 mAccumulator;
 };

@@ -1,3 +1,5 @@
+const RESULT_FAILURE = 0;
+const RESULT_SUCCESS = 1;
 const INPUT_LEFT = 1 << 0;
 const INPUT_RIGHT = 1 << 1;
 
@@ -6,7 +8,34 @@ const game = {
     textDecoder: new TextDecoder(),
     keyboardInput: 0,
     pointerInput: 0,
-    canvas: document.getElementById("canvas"),
+    canvas: undefined,
+    gl: undefined,
+
+    bootstrap: function() {
+        game.canvas = document.getElementById("canvas");
+        if (!game.canvas) {
+            console.error("failed to get canvas!");
+            return RESULT_FAILURE;
+        }
+        game.gl = game.canvas.getContext("webgl2");
+        if (!game.gl) {
+            console.error("webgl2 is not supported!");
+            return RESULT_FAILURE;
+        }
+
+        game.resizeCanvas();
+
+        window.addEventListener("keydown", game.keyDown);
+        window.addEventListener("keyup", game.keyUp);
+        window.addEventListener("resize", game.resizeCanvas);
+        window.addEventListener("blur", game.windowLostFocus);
+        game.canvas.addEventListener("pointerup", game.pointerUp);
+        game.canvas.addEventListener("pointerdown", game.pointerDown);
+        game.canvas.addEventListener("pointermove", game.pointerMove);
+        game.canvas.addEventListener("pointercancel", game.pointerCancel);
+
+        return RESULT_SUCCESS;
+    },
 
     keyDown: function(e) {
         if (e.key === "ArrowLeft") {
@@ -77,6 +106,10 @@ const game = {
 };
 
 const env = {
+    jsBootstrap: function() {
+        return game.bootstrap();
+    },
+
     jsConsoleLog: function(level, msg, len) {
         const bytes = new Uint8Array(game.wasm.memory.buffer, msg, len);
         const txt = game.textDecoder.decode(bytes);
@@ -106,6 +139,14 @@ const env = {
 
     jsGetInputMask: function() {
         return game.keyboardInput | game.pointerInput;
+    },
+
+    jsClearColor: function(r, g, b, a) {
+        game.gl.clearColor(r, g, b, a);
+    },
+
+    jsClear: function() {
+        game.gl.clear(game.gl.COLOR_BUFFER_BIT | game.gl.DEPTH_BUFFER_BIT);
     }
 };
 
@@ -113,25 +154,14 @@ async function main() {
     const result = await WebAssembly.instantiateStreaming(fetch("game.wasm"), { env });
     game.wasm = result.instance.exports;
 
-    window.addEventListener("keydown", game.keyDown);
-    window.addEventListener("keyup", game.keyUp);
-    window.addEventListener("resize", game.resizeCanvas);
-    window.addEventListener("blur", game.windowLostFocus);
-    game.canvas.addEventListener("pointerup", game.pointerUp);
-    game.canvas.addEventListener("pointerdown", game.pointerDown);
-    game.canvas.addEventListener("pointermove", game.pointerMove);
-    game.canvas.addEventListener("pointercancel", game.pointerCancel);
-
-    game.resizeCanvas();
-
-    const GAME_RESULT_FAILURE = 0;
-
-    if (game.wasm.initGame() == GAME_RESULT_FAILURE) {
+    if (game.wasm.init() == RESULT_FAILURE) {
+        console.error("init game failed!");
         return;
     }
     
     function frame(time) {
-        if (game.wasm.updateGame(time) == GAME_RESULT_FAILURE) {
+        if (game.wasm.update() == RESULT_FAILURE) {
+            console.error("update game failed!");
             return;
         }
         requestAnimationFrame(frame);

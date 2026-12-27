@@ -16,8 +16,6 @@ const game = {
         if (e.key === "ArrowRight") {
             game.keyboardInput |= INPUT_RIGHT;
         }
-
-        console.log("keydown", game.keyboardInput);
     },
 
     keyUp: function(e) {
@@ -70,6 +68,11 @@ const game = {
             game.canvas.width = width;
             game.canvas.height = height;
         }
+    },
+
+    windowLostFocus: function() {
+        game.keyboardInput = 0;
+        game.pointerInput = 0;
     }
 };
 
@@ -113,6 +116,7 @@ async function main() {
     window.addEventListener("keydown", game.keyDown);
     window.addEventListener("keyup", game.keyUp);
     window.addEventListener("resize", game.resizeCanvas);
+    window.addEventListener("blur", game.windowLostFocus);
     game.canvas.addEventListener("pointerup", game.pointerUp);
     game.canvas.addEventListener("pointerdown", game.pointerDown);
     game.canvas.addEventListener("pointermove", game.pointerMove);

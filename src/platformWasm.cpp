@@ -35,7 +35,7 @@ WASM_IMPORT("env", "jsClearColor")
 void jsClearColor(float r, float g, float b, float a);
 
 WASM_IMPORT("env", "jsClear")
-u8 jsClear();
+void jsClear();
 
 WASM_EXPORT("init")
 int init()

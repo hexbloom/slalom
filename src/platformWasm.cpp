@@ -20,6 +20,9 @@ constexpr int RESULT_FAILURE = 0;
 extern "C" WASM_IMPORT("env", "jsConsoleLog")
 void jsConsoleLog(int level, const char* msg, int len);
 
+extern "C" WASM_IMPORT("env", "jsGetTime")
+f64 jsGetTime();
+
 extern "C" WASM_EXPORT("initGame")
 int initGame()
 {
@@ -40,10 +43,10 @@ int initGame()
 }
 
 extern "C" WASM_EXPORT("updateGame")
-int updateGame(float jsTime)
+int updateGame()
 {
     GameState& game = GameState::get();
-    game.update(jsTime);
+    game.update();
 
     if (errExists()) {
         return RESULT_FAILURE;
@@ -74,6 +77,10 @@ void* platformAlloc(usize size, usize align) {
 
 void platformLog(LogLevel level, const char* msg, int len) {
     jsConsoleLog(static_cast<int>(level), msg, len);
+}
+
+f64 platformGetTime() {
+    return jsGetTime();
 }
 
 }

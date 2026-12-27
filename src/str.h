@@ -29,8 +29,8 @@ public:
 
     void append(u64 val);
 
-    void append(float val);
-    void append(double val);
+    void append(f32 val);
+    void append(f64 val);
 
     void append(void* val);
 
@@ -38,8 +38,8 @@ public:
     int len() const { return mLen; }
     int capacity() const { return mCapacity; }
 private:
-    static constexpr double FLOAT_DECIMAL_PRECISION = 1e6;
-    static void splitFloat(double val, unsigned long long& integral, unsigned long long& decimal, int& exponent);
+    static constexpr f64 FLOAT_DECIMAL_PRECISION = 1e6;
+    static void splitFloat(f64 val, u64& integral, u64& decimal, int& exponent);
 
     char* mData;
     int mCapacity;

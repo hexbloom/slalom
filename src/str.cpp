@@ -56,11 +56,11 @@ void Str::append(u64 val) {
     }
 }
 
-void Str::append(float val) {
-    append(static_cast<double>(val));
+void Str::append(f32 val) {
+    append(static_cast<f64>(val));
 }
 
-void Str::append(double val) {
+void Str::append(f64 val) {
     if (val != val) {
       append("nan");
       return;
@@ -76,8 +76,8 @@ void Str::append(double val) {
       return;
     }
 
-    unsigned long long integral;
-    unsigned long long decimal;
+    u64 integral;
+    u64 decimal;
     int exponent;
     splitFloat(val, integral, decimal, exponent);
 
@@ -131,13 +131,13 @@ void Str::append(void* val) {
 }
 
 // https://blog.benoitblanchon.fr/lightweight-float-to-string/
-void Str::splitFloat(double val, unsigned long long& integral, unsigned long long& decimal, int& exponent) {
-    constexpr double EXPONENT_THRESHOLD_POS = 1e7;
-    constexpr double EXPONENT_THRESHOLD_NEG = 1e-5;
+void Str::splitFloat(f64 val, u64& integral, u64& decimal, int& exponent) {
+    constexpr f64 EXPONENT_THRESHOLD_POS = 1e7;
+    constexpr f64 EXPONENT_THRESHOLD_NEG = 1e-5;
 
-    constexpr double BINARY_POWER_OF_TEN_POS[] = { 1e256, 1e128, 1e64, 1e32, 1e16, 1e8, 1e4, 1e2, 1e1 };
-    constexpr double BINARY_POWER_OF_TEN_NEG[] = { 1e-255, 1e-127, 1e-63, 1e-31, 1e-15, 1e-7, 1e-3, 1e-1, 1e0 };
-    constexpr int BINARY_POWER_OF_TEN_COUNT = sizeof(BINARY_POWER_OF_TEN_POS) / sizeof(double);
+    constexpr f64 BINARY_POWER_OF_TEN_POS[] = { 1e256, 1e128, 1e64, 1e32, 1e16, 1e8, 1e4, 1e2, 1e1 };
+    constexpr f64 BINARY_POWER_OF_TEN_NEG[] = { 1e-255, 1e-127, 1e-63, 1e-31, 1e-15, 1e-7, 1e-3, 1e-1, 1e0 };
+    constexpr int BINARY_POWER_OF_TEN_COUNT = sizeof(BINARY_POWER_OF_TEN_POS) / sizeof(f64);
 
     // for very large or very small values, use scientific notation 
     // this normalizes the value so it can be cast to an int to determine integral and decimal parts
@@ -159,12 +159,12 @@ void Str::splitFloat(double val, unsigned long long& integral, unsigned long lon
         }
     }
 
-    integral = static_cast<unsigned long long>(val);
+    integral = static_cast<u64>(val);
 
-    double remainder = val - integral;
+    f64 remainder = val - integral;
 
     remainder *= FLOAT_DECIMAL_PRECISION;
-    decimal = static_cast<unsigned long long>(remainder);
+    decimal = static_cast<u64>(remainder);
 
     // round up
     remainder -= decimal;

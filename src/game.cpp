@@ -2,6 +2,7 @@
 #include "err.h"
 #include "log.h"
 #include "mem.h"
+#include "platform.h"
 
 namespace Game {
 
@@ -24,8 +25,35 @@ void GameState::init() {
     logInfo("game state init"); 
 }
 
-void GameState::update(float time) {
-    (void)time;
+void GameState::update() {
+    constexpr f64 DELTA_TIME = 1.0 / 60.0;
+    constexpr f64 MAX_DELTA_TIME = 0.25;
+
+    f64 curTime = platformGetTime();
+    f64 dt = curTime - mPrevTime;
+
+    if (dt > MAX_DELTA_TIME) {
+        dt = MAX_DELTA_TIME;
+    }
+
+    mAccumulator += dt;
+
+    while (mAccumulator >= DELTA_TIME) {
+        sim();
+        mAccumulator -= DELTA_TIME;
+    }
+
+    pres();
+    
+    mPrevTime = curTime;
+}
+
+void GameState::sim() {
+
+}
+
+void GameState::pres() {
+
 }
 
 }

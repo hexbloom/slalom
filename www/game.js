@@ -26,6 +26,9 @@ var env = {
                 console.log(txt);
                 break;
         }
+    },
+    jsGetTime: function() {
+        return performance.now() * 0.001;
     }
 };
 

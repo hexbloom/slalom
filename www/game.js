@@ -1,3 +1,6 @@
+const INPUT_LEFT = 1 << 0;
+const INPUT_RIGHT = 1 << 1;
+
 const game = {
     wasm: undefined,
     textDecoder: new TextDecoder(),
@@ -5,7 +8,29 @@ const game = {
     pointerInput: 0,
     canvas: document.getElementById("canvas"),
 
-    updatePointerInput: function(e) {
+    keyDown: function(e) {
+        if (e.key === "ArrowLeft") {
+            game.keyboardInput |= INPUT_LEFT;
+        }
+
+        if (e.key === "ArrowRight") {
+            game.keyboardInput |= INPUT_RIGHT;
+        }
+
+        console.log("keydown", game.keyboardInput);
+    },
+
+    keyUp: function(e) {
+        if (e.key === "ArrowLeft") {
+            game.keyboardInput &= ~INPUT_LEFT;
+        }
+
+        if (e.key === "ArrowRight") {
+            game.keyboardInput &= ~INPUT_RIGHT;
+        }
+    },
+
+    setPointerInput: function(e) {
         let rect = game.canvas.getBoundingClientRect();
         let x = e.clientX - rect.left;
 
@@ -16,6 +41,24 @@ const game = {
         } else {
             game.pointerInput |= INPUT_RIGHT;
         }
+    },
+
+    pointerUp: function() {
+        game.pointerInput &= ~(INPUT_LEFT | INPUT_RIGHT);
+    },
+
+    pointerDown: function(e) {
+        game.setPointerInput(e);
+    },
+
+    pointerMove: function(e) {
+        if (e.buttons) {
+            game.setPointerInput(e);
+        }
+    },
+
+    pointerCancel: function() {
+        game.pointerInput &= ~(INPUT_LEFT | INPUT_RIGHT);
     },
 
     resizeCanvas: function() {
@@ -63,64 +106,28 @@ const env = {
     }
 };
 
-const INPUT_LEFT = 1 << 0;
-const INPUT_RIGHT = 1 << 1;
-
-window.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowLeft") {
-        game.keyboardInput |= INPUT_LEFT;
-    }
-
-    if (e.key === "ArrowRight") {
-        game.keyboardInput |= INPUT_RIGHT;
-    }
-});
-
-window.addEventListener("keyup", function (e) {
-    if (e.key === "ArrowLeft") {
-        game.keyboardInput &= ~INPUT_LEFT;
-    }
-
-    if (e.key === "ArrowRight") {
-        game.keyboardInput &= ~INPUT_RIGHT;
-    }
-});
-
-game.canvas.addEventListener("pointerup", function () {
-    game.pointerInput &= ~(INPUT_LEFT | INPUT_RIGHT);
-});
-
-game.canvas.addEventListener("pointercancel", function () {
-    game.pointerInput &= ~(INPUT_LEFT | INPUT_RIGHT);
-});
-
-game.canvas.addEventListener("pointerdown", function (e) {
-    game.updatePointerInput(e);
-});
-
-game.canvas.addEventListener("pointermove", function (e) {
-    if (e.buttons) {
-        game.updatePointerInput(e);
-    }
-});
-
-window.addEventListener("resize", game.resizeCanvas);
-
-const RESULT_SUCCESS = 1;
-const RESULT_FAILURE = 0;
-
 async function main() {
     const result = await WebAssembly.instantiateStreaming(fetch("game.wasm"), { env });
     game.wasm = result.instance.exports;
 
+    window.addEventListener("keydown", game.keyDown);
+    window.addEventListener("keyup", game.keyUp);
+    window.addEventListener("resize", game.resizeCanvas);
+    game.canvas.addEventListener("pointerup", game.pointerUp);
+    game.canvas.addEventListener("pointerdown", game.pointerDown);
+    game.canvas.addEventListener("pointermove", game.pointerMove);
+    game.canvas.addEventListener("pointercancel", game.pointerCancel);
+
     game.resizeCanvas();
 
-    if (game.wasm.initGame() == RESULT_FAILURE) {
+    const GAME_RESULT_FAILURE = 0;
+
+    if (game.wasm.initGame() == GAME_RESULT_FAILURE) {
         return;
     }
     
     function frame(time) {
-        if (game.wasm.updateGame(time) == RESULT_FAILURE) {
+        if (game.wasm.updateGame(time) == GAME_RESULT_FAILURE) {
             return;
         }
         requestAnimationFrame(frame);

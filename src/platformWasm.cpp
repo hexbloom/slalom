@@ -23,6 +23,9 @@ void jsConsoleLog(int level, const char* msg, int len);
 extern "C" WASM_IMPORT("env", "jsGetTime")
 f64 jsGetTime();
 
+extern "C" WASM_IMPORT("env", "jsGetInputMask")
+u8 jsGetInputMask();
+
 extern "C" WASM_EXPORT("initGame")
 int initGame()
 {
@@ -81,6 +84,10 @@ void platformLog(LogLevel level, const char* msg, int len) {
 
 f64 platformGetTime() {
     return jsGetTime();
+}
+
+InputMask platformGetInputMask() {
+    return InputMask(jsGetInputMask());
 }
 
 }

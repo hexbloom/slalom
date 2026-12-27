@@ -1,7 +1,6 @@
 #include "game.h"
 #include "err.h"
 #include "log.h"
-#include "mem.h"
 #include "platform.h"
 
 namespace Game {
@@ -22,7 +21,7 @@ GameState& GameState::get() {
 }
 
 void GameState::init() {
-    logInfo("game state init"); 
+    mPrevTime = platformGetTime();
 }
 
 void GameState::update() {
@@ -38,6 +37,7 @@ void GameState::update() {
 
     mAccumulator += dt;
 
+    mInput.update(platformGetInputMask());
     while (mAccumulator >= DELTA_TIME) {
         sim();
         mAccumulator -= DELTA_TIME;

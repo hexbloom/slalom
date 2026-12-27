@@ -6,6 +6,7 @@ add_executable(game
     src/core.cpp
     src/err.cpp
     src/game.cpp
+    src/input.cpp
     src/log.cpp
     src/mem.cpp
     src/platformWasm.cpp

@@ -5,12 +5,12 @@ const INPUT_RIGHT = 1 << 1;
 const GFX_INVALID_HANDLE = 0;
 
 const game = {
-    wasm: undefined,
+    wasm: null,
     textDecoder: new TextDecoder(),
     keyboardInput: 0,
     pointerInput: 0,
-    canvas: undefined,
-    gl: undefined,
+    canvas: null,
+    gl: null,
     shaders: [null],
     programs: [null],
     buffers: [null],
@@ -97,9 +97,13 @@ const game = {
         let width = Math.round(rect.width * window.devicePixelRatio);
         let height = Math.round(rect.height * window.devicePixelRatio);
 
-        if (game.canvas.width !== width || game.canvas.height !== height) {
+        if (game.canvas !== null && (game.canvas.width !== width || game.canvas.height !== height)) {
             game.canvas.width = width;
             game.canvas.height = height;
+        }
+
+        if (game.gl !== null) {
+            game.gl.viewport(0, 0, width, height);
         }
     },
 

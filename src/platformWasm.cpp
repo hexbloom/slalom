@@ -19,34 +19,34 @@ constexpr int RESULT_FAILURE = 0;
 
 extern "C" {
 
-WASM_IMPORT("env", "jsBootstrap")
+WASM_IMPORT("env", "bootstrap")
 int jsBootstrap();
 
-WASM_IMPORT("env", "jsConsoleLog")
+WASM_IMPORT("env", "consoleLog")
 void jsConsoleLog(int level, const char* msg, int len);
 
-WASM_IMPORT("env", "jsGetTime")
+WASM_IMPORT("env", "getTime")
 f64 jsGetTime();
 
-WASM_IMPORT("env", "jsGetInputMask")
+WASM_IMPORT("env", "getInputMask")
 u8 jsGetInputMask();
 
-WASM_IMPORT("env", "jsClearColor")
+WASM_IMPORT("env", "clearColor")
 void jsClearColor(float r, float g, float b, float a);
 
-WASM_IMPORT("env", "jsClear")
+WASM_IMPORT("env", "clear")
 void jsClear();
 
-WASM_IMPORT("env", "jsCreateShader")
+WASM_IMPORT("env", "createShader")
 GfxHandle jsCreateShader(u8 type, const char* source, int sourceLen);
 
-WASM_IMPORT("env", "jsCreateProgram")
+WASM_IMPORT("env", "createProgram")
 GfxHandle jsCreateProgram(GfxHandle vertShader, GfxHandle fragShader);
 
-WASM_IMPORT("env", "jsCreateBuffer")
+WASM_IMPORT("env", "createBuffer")
 GfxHandle jsCreateBuffer(const float* data, int count);
  
-WASM_IMPORT("env", "jsDraw")
+WASM_IMPORT("env", "draw")
 void jsDraw(GfxHandle program, GfxHandle buffer, int vertCount);
 
 WASM_EXPORT("init")

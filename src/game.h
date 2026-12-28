@@ -11,7 +11,7 @@ public:
     GameState() : mMem(), mInput(), mGfx(), mPrevTime(0), mAccumulator(0) {}
 
     static void bootstrap();
-    static GameState& get();
+    static GameState* get();
 
     void init();
     void update();
@@ -19,7 +19,7 @@ private:
     void sim();
     void pres();
 
-    static GameState sInstance;
+    static GameState* sInstance;
 
     Mem mMem;
     Input mInput;

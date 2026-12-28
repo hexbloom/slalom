@@ -2,6 +2,7 @@ const RESULT_FAILURE = 0;
 const RESULT_SUCCESS = 1;
 const INPUT_LEFT = 1 << 0;
 const INPUT_RIGHT = 1 << 1;
+const GFX_INVALID_HANDLE = 0;
 
 const game = {
     wasm: undefined,
@@ -10,6 +11,9 @@ const game = {
     pointerInput: 0,
     canvas: undefined,
     gl: undefined,
+    shaders: [null],
+    programs: [null],
+    buffers: [null],
 
     bootstrap: function() {
         game.canvas = document.getElementById("canvas");
@@ -102,6 +106,90 @@ const game = {
     windowLostFocus: function() {
         game.keyboardInput = 0;
         game.pointerInput = 0;
+    },
+
+    createShader: function(gameShaderType, srcPtr, srcLen) {
+        let gl = game.gl;  
+
+        const glShaderTypes = [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER];
+        let shader = gl.createShader(glShaderTypes[gameShaderType]);
+
+        gl.shaderSource(shader, game.getNativeString(srcPtr, srcLen));
+        gl.compileShader(shader);
+
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            console.error(gl.getShaderInfoLog(shader));
+            gl.deleteShader(shader);
+            return GFX_INVALID_HANDLE;
+        }
+
+        let handle = game.shaders.length;
+        game.shaders.push(shader);
+
+        return handle;
+    },
+
+    createProgram: function(vertShaderHandle, fragShaderHandle) {
+        let gl = game.gl;
+
+        let program = gl.createProgram();
+
+        gl.attachShader(program, game.shaders[vertShaderHandle]);
+        gl.attachShader(program, game.shaders[fragShaderHandle]);
+        gl.linkProgram(program);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            console.error(gl.getProgramInfoLog(program));
+            gl.deleteProgram(program);
+            return GFX_INVALID_HANDLE;
+        }
+
+        let handle = game.programs.length;
+        game.programs.push(program);
+
+        return handle;
+    },
+
+    createBuffer: function(ptr, len) {
+        let gl = game.gl;
+
+        let buffer = gl.createBuffer();
+        let vao = gl.createVertexArray();
+
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+
+        let data = new Float32Array(game.wasm.memory.buffer, ptr, len);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+        gl.bindVertexArray(null);
+
+        let handle = game.buffers.length;
+        game.buffers.push({ buffer: buffer, vao: vao });
+
+        return handle;
+    },
+
+    draw: function(programHandle, bufferHandle, vertCount) {
+        let gl = game.gl;
+
+        let program = game.programs[programHandle];
+        let buffer = game.buffers[bufferHandle];
+
+        gl.useProgram(program);
+        gl.bindVertexArray(buffer.vao);
+
+        gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+
+        gl.bindVertexArray(null);
+        gl.useProgram(null);
+    },
+
+    getNativeString: function(ptr, len) {
+        return game.textDecoder.decode(new Uint8Array(game.wasm.memory.buffer, ptr, len));
     }
 };
 
@@ -110,25 +198,23 @@ const env = {
         return game.bootstrap();
     },
 
-    jsConsoleLog: function(level, msg, len) {
-        const bytes = new Uint8Array(game.wasm.memory.buffer, msg, len);
-        const txt = game.textDecoder.decode(bytes);
-
+    jsConsoleLog: function(level, msgPtr, msgLen) {
+        const msg = game.getNativeString(msgPtr, msgLen);
         switch (level) {
             case 0:
-                console.debug(txt);
+                console.debug(msg);
                 break;
             case 1: 
-                console.info(txt);
+                console.info(msg);
                 break;
             case 2:
-                console.warn(txt);
+                console.warn(msg);
                 break;
             case 3:
-                console.error(txt);
+                console.error(msg);
                 break;
             default:
-                console.log(txt);
+                console.log(msg);
                 break;
         }
     },
@@ -147,7 +233,12 @@ const env = {
 
     jsClear: function() {
         game.gl.clear(game.gl.COLOR_BUFFER_BIT | game.gl.DEPTH_BUFFER_BIT);
-    }
+    },
+
+    jsCreateShader: game.createShader,
+    jsCreateProgram: game.createProgram,
+    jsCreateBuffer: game.createBuffer,
+    jsDraw: game.draw,
 };
 
 async function main() {

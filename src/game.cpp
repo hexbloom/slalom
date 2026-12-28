@@ -5,31 +5,34 @@
 
 namespace Game {
 
-GameState GameState::sInstance;
+GameState* GameState::sInstance = nullptr;
 
 void GameState::bootstrap() {
     constexpr usize GAME_MEM_SIZE = 16 * 1024;
     constexpr usize GAME_MEM_ALIGN = 16;
-    sInstance.mMem.init(GAME_MEM_SIZE, GAME_MEM_ALIGN);
-    if (errExists("mem")) {
+    void* basePtr = platformMemAlloc(GAME_MEM_SIZE, GAME_MEM_ALIGN);
+    if (basePtr == nullptr) {
+        errPush("bootstrap", "failed to alloc platform mem");
         return;
     }
+
+    sInstance = reinterpret_cast<GameState*>(basePtr);
 }
 
-GameState& GameState::get() {
+GameState* GameState::get() {
     return sInstance;
 }
 
 void GameState::init() {
     mGfx.init();
-    mPrevTime = platformGetTime();
+    mPrevTime = platformTime();
 }
 
 void GameState::update() {
     constexpr f64 DELTA_TIME = 1.0 / 60.0;
     constexpr f64 MAX_DELTA_TIME = 0.25;
 
-    f64 curTime = platformGetTime();
+    f64 curTime = platformTime();
     f64 dt = curTime - mPrevTime;
 
     if (dt > MAX_DELTA_TIME) {
@@ -38,7 +41,7 @@ void GameState::update() {
 
     mAccumulator += dt;
 
-    mInput.update(platformGetInputMask());
+    mInput.update(platformInputMask());
     while (mAccumulator >= DELTA_TIME) {
         sim();
         mAccumulator -= DELTA_TIME;

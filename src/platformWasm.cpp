@@ -37,6 +37,18 @@ void jsClearColor(float r, float g, float b, float a);
 WASM_IMPORT("env", "jsClear")
 void jsClear();
 
+WASM_IMPORT("env", "jsCreateShader")
+GfxHandle jsCreateShader(u8 type, const char* source, int sourceLen);
+
+WASM_IMPORT("env", "jsCreateProgram")
+GfxHandle jsCreateProgram(GfxHandle vertShader, GfxHandle fragShader);
+
+WASM_IMPORT("env", "jsCreateBuffer")
+GfxHandle jsCreateBuffer(const float* data, int count);
+ 
+WASM_IMPORT("env", "jsDraw")
+void jsDraw(GfxHandle program, GfxHandle buffer, int vertCount);
+
 WASM_EXPORT("init")
 int init()
 {
@@ -50,8 +62,11 @@ int init()
         return RESULT_FAILURE;
     }
 
-    GameState& game = GameState::get();
-    game.init();
+    GameState* game = GameState::get();
+    if (game == nullptr) {
+        return RESULT_FAILURE;
+    }
+    game->init();
 
     if (errExists()) {
         return RESULT_FAILURE;
@@ -63,8 +78,11 @@ int init()
 WASM_EXPORT("update")
 int update()
 {
-    GameState& game = GameState::get();
-    game.update();
+    GameState* game = GameState::get();
+    if (game == nullptr) {
+        return RESULT_FAILURE;
+    }
+    game->update();
 
     if (errExists()) {
         return RESULT_FAILURE;
@@ -77,7 +95,15 @@ int update()
 
 namespace Game {
 
-void* platformAlloc(usize size, usize align) {
+f64 platformTime() {
+    return jsGetTime();
+}
+
+void platformLog(LogLevel level, const char* msg, int len) {
+    jsConsoleLog(static_cast<int>(level), msg, len);
+}
+
+void* platformMemAlloc(usize size, usize align) {
     constexpr usize PAGE_SIZE = 64 * 1024;
 
     if (size == 0 || align == 0 || !isPowerOfTwo(align) || align > PAGE_SIZE) {
@@ -95,24 +121,34 @@ void* platformAlloc(usize size, usize align) {
     return reinterpret_cast<void*>(basePage * PAGE_SIZE);
 }
 
-void platformLog(LogLevel level, const char* msg, int len) {
-    jsConsoleLog(static_cast<int>(level), msg, len);
-}
 
-f64 platformGetTime() {
-    return jsGetTime();
-}
-
-InputMask platformGetInputMask() {
+InputMask platformInputMask() {
     return InputMask(jsGetInputMask());
 }
 
-void platformClearColor(float r, float g, float b, float a) {
+void platformGfxClearColor(float r, float g, float b, float a) {
     jsClearColor(r, g, b, a);
 }
 
-void platformClear() {
+void platformGfxClear() {
     jsClear();
+}
+
+GfxHandle platformGfxCreateShader(GfxShaderType type, const char* src) {
+    constexpr int SHADER_MAX_LEN = 4096;
+    return jsCreateShader(static_cast<u8>(type), src, strlen(src, SHADER_MAX_LEN));
+}
+
+GfxHandle platformGfxCreateProgram(GfxHandle vertShader, GfxHandle fragShader) {
+    return jsCreateProgram(vertShader, fragShader);
+}
+
+GfxHandle platformGfxCreateBuffer(const float* data, usize count) {
+    return jsCreateBuffer(data, count);
+}
+
+void platformGfxDraw(GfxHandle program, GfxHandle buffer, usize vertCount) {
+    jsDraw(program, buffer, vertCount);
 }
 
 }

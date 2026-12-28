@@ -3,18 +3,18 @@
 namespace Game {
 
 #if defined(__wasm__)
-typedef signed char i8;
-typedef unsigned char u8;
-typedef signed short i16;
-typedef unsigned short u16;
-typedef signed int i32;
-typedef unsigned int u32;
-typedef signed long long i64;
-typedef unsigned long long u64;
-typedef unsigned int usize;
-typedef unsigned int uptr;
-typedef float f32;
-typedef double f64;
+using i8 = signed char;
+using u8 = unsigned char;
+using i16 = signed short;
+using u16 = unsigned short;
+using i32 = signed int;
+using u32 = unsigned int;
+using i64 = signed long long;
+using u64 = unsigned long long;
+using f32 = float;
+using f64 = double;
+using usize = unsigned int;
+using uptr = unsigned int;
 #else 
 #error unsupported platform!
 #endif

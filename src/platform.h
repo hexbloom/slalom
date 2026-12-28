@@ -1,16 +1,25 @@
 #pragma once
 
 #include "core.h"
+#include "gfx.h"
 #include "input.h"
 #include "log.h"
 
 namespace Game {
 
-void* platformAlloc(usize size, usize align);
+f64 platformTime();
+
 void platformLog(LogLevel level, const char* msg, int len);
-f64 platformGetTime();
-InputMask platformGetInputMask();
-void platformClearColor(float r, float g, float b, float a);
-void platformClear();
+
+void* platformMemAlloc(usize size, usize align);
+
+InputMask platformInputMask();
+
+void platformGfxClearColor(float r, float g, float b, float a);
+void platformGfxClear();
+GfxHandle platformGfxCreateShader(GfxShaderType type, const char* src);
+GfxHandle platformGfxCreateProgram(GfxHandle vertShader, GfxHandle fragShader);
+GfxHandle platformGfxCreateBuffer(const float* data, usize count);
+void platformGfxDraw(GfxHandle program, GfxHandle buffer, usize vertCount);
 
 }

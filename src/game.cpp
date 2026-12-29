@@ -9,13 +9,16 @@ GameState* GameState::sInstance = nullptr;
 
 void GameState::bootstrap() {
     constexpr usize GAME_MEM_SIZE = 16 * 1024;
-    constexpr usize GAME_MEM_ALIGN = 16;
-    void* basePtr = platformMemAlloc(GAME_MEM_SIZE, GAME_MEM_ALIGN);
-    if (basePtr == nullptr) {
+    void* gamePtr = platformMemAlloc(GAME_MEM_SIZE, alignof(GameState));
+    if (gamePtr == nullptr) {
         return;
     }
 
-    sInstance = reinterpret_cast<GameState*>(basePtr);
+    uptr memPtr = reinterpret_cast<uptr>(gamePtr) + sizeof(GameState);
+    usize memSize = GAME_MEM_SIZE - (memPtr - reinterpret_cast<uptr>(gamePtr));
+
+    sInstance = reinterpret_cast<GameState*>(gamePtr);
+    *sInstance = GameState(reinterpret_cast<void*>(memPtr), memSize);
 }
 
 GameState* GameState::get() {

@@ -28,4 +28,13 @@ template<> struct IsSigned<i64>   { static constexpr bool value = true; };
 template<> struct IsSigned<f32>   { static constexpr bool value = true; };
 template<> struct IsSigned<f64>   { static constexpr bool value = true; };
 
+template <typename T>
+struct IsUnsigned {
+    static constexpr bool value = false;
+};
+template<> struct IsUnsigned<u8>    { static constexpr bool value = true; };
+template<> struct IsUnsigned<u16>   { static constexpr bool value = true; };
+template<> struct IsUnsigned<u32>   { static constexpr bool value = true; };
+template<> struct IsUnsigned<u64>   { static constexpr bool value = true; };
+
 }

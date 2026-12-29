@@ -66,9 +66,6 @@ float degToRad(float x);
 float radToDeg(float x);
 
 struct Vec3 {
-    Vec3() : x(0.0f), y(0.0f), z(0.0f) {}
-    Vec3(float inX, float inY, float inZ) : x(inX), y(inY), z(inZ) {}
-
     Vec3 operator+(Vec3 other) const;
     Vec3& operator+=(Vec3 other);
 
@@ -100,8 +97,6 @@ struct Vec3 {
 };
 
 struct Mat4 {
-    constexpr Mat4() : data{} {}
-
     f32& operator()(int row, int col);
     const f32& operator()(int row, int col) const;
 
@@ -109,12 +104,12 @@ struct Mat4 {
     Mat4& operator*=(Mat4 other);
 
     static constexpr Mat4 identity() {
-        Mat4 result = Mat4();
-        result(0, 0) = 1.0f;
-        result(1, 1) = 1.0f;
-        result(2, 2) = 1.0f;
-        result(3, 3) = 1.0f;
-        return result;
+        return {
+            1, 0, 0, 0,
+            0, 1, 0, 0,
+            0, 0, 1, 0,
+            0, 0, 0, 1
+        };
     };
 
     static Mat4 perspective(float fovY, float aspect, float nearPlane, float farPlane);

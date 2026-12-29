@@ -8,7 +8,8 @@ namespace Game {
 
 class GameState {
 public:
-    GameState() : mMem(), mInput(), mGfx(), mPrevTime(0), mAccumulator(0) {}
+    GameState(void* memPtr, usize memSize)
+        : mMem(memPtr, memSize), mInput(), mGfx(), mPrevTime(0), mAccumulator(0) {}
 
     static void bootstrap();
     static GameState* get();

@@ -1,5 +1,6 @@
 #include "str.h"
 #include "core.h"
+#include "math.h"
 
 namespace Game {
 
@@ -61,7 +62,7 @@ void Str::append(f32 val) {
 }
 
 void Str::append(f64 val) {
-    if (val != val) {
+    if (isNaN(val)) {
       append("nan");
       return;
     }
@@ -71,7 +72,7 @@ void Str::append(f64 val) {
       val = -val;
     }
 
-    if (val / 2.0 == val) {
+    if (isInf(val)) {
       append("inf");
       return;
     }

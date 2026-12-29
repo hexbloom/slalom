@@ -2,7 +2,7 @@
 
 namespace Game {
 
-    void errSet(bool hasErr);
-    bool errExists();
+void errSet(bool hasErr);
+bool errExists();
 
 }

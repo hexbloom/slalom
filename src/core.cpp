@@ -2,6 +2,14 @@
 
 namespace Game {
 
+void memcpy(void* dst, const void* src, usize len) {
+    u8* dstBytes = reinterpret_cast<u8*>(dst);
+    const u8* srcBytes = reinterpret_cast<const u8*>(src);
+    for (usize i = 0; i < len; ++i) {
+        dstBytes[i] = srcBytes[i];
+    }
+}
+
 int strlen(const char* str, int maxLen) {
     if (str == nullptr || maxLen <= 0) {
         return 0;

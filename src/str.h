@@ -46,10 +46,10 @@ private:
     int mLen;
 };
 
-// freestanding append functions allows user code to add append overloads
+// freestanding format functions allows user code to add append overloads
 // exact overloads will take priority over the template
 template <typename T>
-void strAppend(Str& str, const T& val) {
+void strFormat(Str& str, const T& val) {
     str.append(val);
 }
 

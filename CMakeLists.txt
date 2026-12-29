@@ -9,6 +9,7 @@ add_executable(game
     src/gfx.cpp
     src/input.cpp
     src/log.cpp
+    src/math.cpp
     src/mem.cpp
     src/platformWasm.cpp
     src/str.cpp

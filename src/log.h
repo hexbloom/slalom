@@ -19,7 +19,7 @@ void logArgs(LogLevel level, const Args& ... args) {
     constexpr int LOG_MAX_LEN = 4096;
     char buf[LOG_MAX_LEN];
     Str str(buf, LOG_MAX_LEN);
-    (strAppend(str, args), ...);
+    (strFormat(str, args), ...);
     logStr(level, str);
 }
 

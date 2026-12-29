@@ -5,8 +5,7 @@
 namespace Game {
 
 template <typename T>
-struct IsInteger
-{
+struct IsInteger {
     static constexpr bool value = false;
 };
 template<> struct IsInteger<i8>    { static constexpr bool value = true; };
@@ -17,5 +16,16 @@ template<> struct IsInteger<i32>   { static constexpr bool value = true; };
 template<> struct IsInteger<u32>   { static constexpr bool value = true; };
 template<> struct IsInteger<i64>   { static constexpr bool value = true; };
 template<> struct IsInteger<u64>   { static constexpr bool value = true; };
+
+template <typename T>
+struct IsSigned {
+    static constexpr bool value = false;
+};
+template<> struct IsSigned<i8>    { static constexpr bool value = true; };
+template<> struct IsSigned<i16>   { static constexpr bool value = true; };
+template<> struct IsSigned<i32>   { static constexpr bool value = true; };
+template<> struct IsSigned<i64>   { static constexpr bool value = true; };
+template<> struct IsSigned<f32>   { static constexpr bool value = true; };
+template<> struct IsSigned<f64>   { static constexpr bool value = true; };
 
 }

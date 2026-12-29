@@ -1,6 +1,7 @@
 #pragma once
 
 #include "str.h"
+#include "err.h"
 
 namespace Game {
 
@@ -40,6 +41,7 @@ void logWarn(const Args&... args) {
 template<typename ...Args>
 void logErr(const Args&... args) {
     logArgs(LogLevel::Err, args...);
+    errSet(true);
 }
 
 }

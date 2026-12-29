@@ -12,7 +12,6 @@ void GameState::bootstrap() {
     constexpr usize GAME_MEM_ALIGN = 16;
     void* basePtr = platformMemAlloc(GAME_MEM_SIZE, GAME_MEM_ALIGN);
     if (basePtr == nullptr) {
-        errPush("bootstrap", "failed to alloc platform mem");
         return;
     }
 

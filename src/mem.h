@@ -1,18 +1,30 @@
 #pragma once
 
 #include "core.h"
-
+#include "log.h"
 
 namespace Game {
 
 struct Allocator {
     template <typename T, typename ...Args>
     T* create(Args&&... args) {
-        void* ptr = alloc(sizeof(T), alignof(T));
+        void* ptr = allocBytes(sizeof(T), alignof(T));
         if (ptr == nullptr) {
             return nullptr;
         }
         return new(ptr) T(static_cast<Args&&>(args)...);
+    }
+
+    template <typename T, typename ...Args>
+    T* alloc(usize count, Args&&... args) {
+        void* ptr = allocBytes(sizeof(T) * count, alignof(T));
+        if (ptr == nullptr) {
+            return nullptr;
+        }
+        for (usize i = 0; i < count; ++i) {
+            new (ptrIncrement(ptr, sizeof(T) * i)) T(static_cast<Args&&>(args)...);
+        }
+        return reinterpret_cast<T*>(ptr);
     }
     
     template <typename T>
@@ -24,14 +36,22 @@ struct Allocator {
         free(ptr);
     }
 
-    inline void* alloc(usize size, usize align) { 
-        return allocFn == nullptr ? nullptr : allocFn(ctx, size, align);
+    inline void* allocBytes(usize size, usize align) { 
+        if (allocFn == nullptr) {
+            logErr("allocator failed to alloc: no alloc fn!");
+            return nullptr;
+        }
+
+        return allocFn(ctx, size, align);
     }
 
     inline void free(void* ptr) { 
-        if (freeFn != nullptr) {
-            freeFn(ctx, ptr); 
+        if (freeFn == nullptr) {
+            logErr("allocator failed to free: no free fn!");
+            return;
         }
+
+        freeFn(ctx, ptr); 
     }
 
     void* (*allocFn)(void* ctx, usize size, usize align);

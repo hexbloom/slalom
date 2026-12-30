@@ -24,6 +24,7 @@ T alignUp(T x, usize align) {
     return static_cast<T>((static_cast<usize>(x) + alignMask) & ~alignMask);
 }
 
+void* ptrIncrement(void* ptr, usize increment);
 bool isPowerOfTwo(usize val);
 
 }

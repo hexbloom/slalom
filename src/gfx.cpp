@@ -1,53 +1,63 @@
 #include "gfx.h"
+#include "log.h"
 #include "platform.h"
+#include "shader.h"
 
 namespace Game {
 
-constexpr char VERTEX_SHADER[] =
-R"( #version 300 es
-
-    layout(location = 0) in vec2 aPosition;
-
-    void main() {
-        gl_Position = vec4(aPosition, 0.0, 1.0);
+void strFormat(Str& str, GfxShaderType val) {
+    switch (val) {
+        case GfxShaderType::Vertex:
+            str.append("Vertex");
+            break;
+        case GfxShaderType::Fragment:
+            str.append("Fragment");
+            break;
     }
-)";
-
-constexpr char FRAGMENT_SHADER[] = 
-R"( #version 300 es
-
-    precision highp float;
-
-    out vec4 outColor;
-
-    void main()
-    {
-        outColor = vec4(1.0, 0.2, 0.1, 1.0);
-    }
-)";
+}
 
 void Gfx::init() {
     platformGfxClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-
-    GfxHandle vertShader = platformGfxCreateShader(GfxShaderType::Vertex, VERTEX_SHADER);
-    GfxHandle fragShader = platformGfxCreateShader(GfxShaderType::Fragment, FRAGMENT_SHADER);
-    if (vertShader == GFX_HANDLE_INVALID || fragShader == GFX_HANDLE_INVALID) {
-        return;
-    }
-
-    mProgram = platformGfxCreateProgram(vertShader, fragShader);
-
-    constexpr float TRIANGLE_VERTICES[] = {
-         0.0f,  0.7f,
-        -0.7f, -0.7f,
-         0.7f, -0.7f
-    };
-    mBuffer = platformGfxCreateBuffer(TRIANGLE_VERTICES, sizeof(TRIANGLE_VERTICES) / sizeof(float));
 }
 
-void Gfx::render() {
+void Gfx::renderBegin() {
     platformGfxClear(); 
-    platformGfxDraw(mProgram, mBuffer, 3);
+}
+
+GfxHandle Gfx::createShader(GfxShaderType type, const char* src) {
+    GfxHandle handle = platformGfxCreateShader(type, src);
+    if (handle == GFX_HANDLE_INVALID) {
+        logErr("failed to create shader of type: ", type);
+    }
+    return handle;
+}
+
+GfxHandle Gfx::createProgram(GfxHandle vertShader, GfxHandle fragShader) {
+    GfxHandle handle = platformGfxCreateProgram(vertShader, fragShader);
+    if (handle == GFX_HANDLE_INVALID) {
+        logErr("failed to create program with vert shader: ", vertShader, ", frag shader: ", fragShader);
+    }
+    return handle;
+}
+
+GfxHandle Gfx::createBuffer(const float* data, usize count) {
+    GfxHandle handle = platformGfxCreateBuffer(data, count);
+    if (handle == GFX_HANDLE_INVALID) {
+        logErr("failed to create buffer for data: ", data, ", count: ", count);
+    }
+    return handle;
+}
+
+void Gfx::draw(GfxHandle program, GfxHandle buffer, usize vertCount) {
+    platformGfxDraw(program, buffer, vertCount);
+}
+
+void Gfx::setUniformMat4(GfxHandle program, const char* name, const Mat4& matrix) {
+    platformGfxSetUniformMat4(program, name, matrix);
+}
+
+float Gfx::aspectRatio() {
+    return platformGfxGetAspectRatio();
 }
 
 }

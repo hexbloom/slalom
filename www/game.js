@@ -20,6 +20,7 @@ const game = {
     shaders: [null],
     programs: [null],
     buffers: [null],
+    hasErr: false,
 
     bootstrap: function() {
         game.canvas = document.getElementById("canvas");
@@ -34,6 +35,9 @@ const game = {
         }
 
         game.resizeCanvas();
+        game.gl.enable(game.gl.DEPTH_TEST);
+        game.gl.depthFunc(game.gl.LEQUAL);
+        game.gl.clearDepth(1.0);
 
         window.addEventListener("keydown", game.keyDown);
         window.addEventListener("keyup", game.keyUp);
@@ -69,6 +73,10 @@ const game = {
         game.gl.clear(game.gl.COLOR_BUFFER_BIT | game.gl.DEPTH_BUFFER_BIT);
     },
 
+    getAspectRatio: function() {
+        return game.canvas.width / game.canvas.height;
+    },
+
     createShader: function(gameShaderType, srcPtr, srcLen) {
         let gl = game.gl;  
 
@@ -79,7 +87,7 @@ const game = {
         gl.compileShader(shader);
 
         if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-            console.error(gl.getShaderInfoLog(shader));
+            game.logErr(gl.getShaderInfoLog(shader));
             gl.deleteShader(shader);
             return GFX_INVALID_HANDLE;
         }
@@ -100,7 +108,7 @@ const game = {
         gl.linkProgram(program);
 
         if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-            console.error(gl.getProgramInfoLog(program));
+            game.logErr(gl.getProgramInfoLog(program));
             gl.deleteProgram(program);
             return GFX_INVALID_HANDLE;
         }
@@ -124,7 +132,7 @@ const game = {
         gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
 
         gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
 
         gl.bindVertexArray(null);
 
@@ -147,6 +155,23 @@ const game = {
 
         gl.bindVertexArray(null);
         gl.useProgram(null);
+    },
+
+    setUniformMat4: function(programHandle, namePtr, nameLen, dataPtr) {
+        let gl = game.gl;
+        let program = game.programs[programHandle];
+
+        let name = game.getNativeString(namePtr, nameLen);
+        let location = gl.getUniformLocation(program, name);
+        if (location === null) {
+            game.logErr("failed to find uniform location for " + name);
+            return;
+        }
+
+        let matrix = new Float32Array(game.wasm.memory.buffer, dataPtr, 16);
+
+        gl.useProgram(program);
+        gl.uniformMatrix4fv(location, false, matrix);
     },
 
     keyDown: function(e) {
@@ -222,21 +247,24 @@ const game = {
 
     getNativeString: function(ptr, len) {
         return game.textDecoder.decode(new Uint8Array(game.wasm.memory.buffer, ptr, len));
-    }
+    },
+
+    logErr: function(msg) {
+        console.error(msg);
+        game.hasErr = true;
+    },
 };
 
 async function main() {
     const result = await WebAssembly.instantiateStreaming(fetch("game.wasm"), { env: game });
     game.wasm = result.instance.exports;
 
-    if (game.wasm.init() == RESULT_FAILURE) {
-        console.error("init game failed!");
+    if (game.wasm.init() == RESULT_FAILURE || game.hasErr) {
         return;
     }
     
     function frame(time) {
-        if (game.wasm.update() == RESULT_FAILURE) {
-            console.error("update game failed!");
+        if (game.wasm.update() == RESULT_FAILURE || game.hasErr) {
             return;
         }
         requestAnimationFrame(frame);

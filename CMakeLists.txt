@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 4.5)
 project(Slalom LANGUAGES CXX)
 
 add_executable(game
+    src/camera.cpp
     src/core.cpp
     src/err.cpp
     src/game.cpp
@@ -13,6 +14,7 @@ add_executable(game
     src/mem.cpp
     src/platformWasm.cpp
     src/str.cpp
+    src/terrain.cpp
 )
 
 set_target_properties(game PROPERTIES

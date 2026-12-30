@@ -8,7 +8,7 @@ namespace Game {
 GameState* GameState::sInstance = nullptr;
 
 void GameState::bootstrap() {
-    constexpr usize GAME_MEM_SIZE = 16 * 1024;
+    constexpr usize GAME_MEM_SIZE = 1024 * 1024;
     void* gamePtr = platformMemAlloc(GAME_MEM_SIZE, alignof(GameState));
     if (gamePtr == nullptr) {
         return;
@@ -25,7 +25,10 @@ GameState* GameState::get() {
 }
 
 void GameState::init() {
+    mAllocator = mMem.newArena(1023 * 1024, 16);
     mGfx.init();
+    mTerrain.init(mGfx, mAllocator);
+    mCamera = { Vec3(0.0f, 6.0f, 4.0f), Vec3(0.0f, -4.0f, -35.0f), 55.0f, 0.1f, 150.0f };
     mPrevTime = platformTime();
 }
 
@@ -58,7 +61,8 @@ void GameState::sim() {
 }
 
 void GameState::pres() {
-    mGfx.render();
+    mGfx.renderBegin();
+    mTerrain.render(mGfx, mCamera);
 }
 
 }

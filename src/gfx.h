@@ -1,6 +1,8 @@
 #pragma once
 
 #include "core.h"
+#include "math.h"
+#include "str.h"
 
 namespace Game {
 
@@ -13,14 +15,20 @@ enum class GfxShaderType : u8 {
     Fragment = 1
 };
 
+void strFormat(Str& str, GfxShaderType val);
+
 class Gfx {
 public:
-    Gfx() : mProgram(GFX_HANDLE_INVALID), mBuffer(GFX_HANDLE_INVALID) {}
+    Gfx() {}
     void init();
-    void render();
-private:
-    GfxHandle mProgram;
-    GfxHandle mBuffer;
+    void renderBegin();
+
+    GfxHandle createShader(GfxShaderType type, const char* src);
+    GfxHandle createProgram(GfxHandle vertShader, GfxHandle fragShader);
+    GfxHandle createBuffer(const float* data, usize count);
+    void draw(GfxHandle program, GfxHandle buffer, usize vertCount);
+    void setUniformMat4(GfxHandle program, const char* name, const Mat4& matrix);
+    float aspectRatio();
 };
 
 }

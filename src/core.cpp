@@ -42,8 +42,14 @@ bool strcmp(const char* a, const char* b, int maxLen) {
     return true;
 }
 
+void* ptrIncrement(void* ptr, usize increment) {
+    uptr offset = reinterpret_cast<uptr>(ptr);
+    offset += increment;
+    return reinterpret_cast<void*>(offset);
+}
+
 bool isPowerOfTwo(usize val) {
-    return (val & (val - 1)) == 0;
+    return val != 0 && (val & (val - 1)) == 0;
 }
 
 }

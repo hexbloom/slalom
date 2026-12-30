@@ -4,12 +4,17 @@
 
 namespace Game {
     ArenaAllocator* ArenaAllocator::create(Allocator allocator, usize capacity, usize align) {
-        void* basePtr = allocator.alloc(capacity, align);
+        void* basePtr = allocator.allocBytes(capacity, align);
         if (basePtr == nullptr) {
             return nullptr; 
         }
 
-        return allocator.create<ArenaAllocator>(basePtr, capacity);
+        ArenaAllocator* arena = allocator.create<ArenaAllocator>(basePtr, capacity);
+        if (arena == nullptr) {
+            allocator.free(basePtr);
+        }
+
+        return arena;
     }
 
     void* ArenaAllocator::alloc(usize size, usize align) {
@@ -40,6 +45,7 @@ namespace Game {
     Allocator Mem::newArena(usize capacity, usize align) {
         ArenaAllocator* arena = ArenaAllocator::create(mAllocator, capacity, align);
         if (arena == nullptr) {
+            logErr("failed to create new arena!");
             return {};
         }
         return arena->allocator();

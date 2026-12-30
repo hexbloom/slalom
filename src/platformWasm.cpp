@@ -37,6 +37,9 @@ void jsClearColor(float r, float g, float b, float a);
 WASM_IMPORT("env", "clear")
 void jsClear();
 
+WASM_IMPORT("env", "getAspectRatio")
+float jsGetAspectRatio();
+
 WASM_IMPORT("env", "createShader")
 GfxHandle jsCreateShader(u8 type, const char* source, int sourceLen);
 
@@ -48,6 +51,9 @@ GfxHandle jsCreateBuffer(const float* data, int count);
  
 WASM_IMPORT("env", "draw")
 void jsDraw(GfxHandle program, GfxHandle buffer, int vertCount);
+
+WASM_IMPORT("env", "setUniformMat4")
+void jsSetUniformMat4(GfxHandle program, const char* name, int nameLen, const float* data);
 
 WASM_EXPORT("init")
 int init()
@@ -134,6 +140,10 @@ void platformGfxClear() {
     jsClear();
 }
 
+float platformGfxGetAspectRatio() {
+    return jsGetAspectRatio();
+}
+
 GfxHandle platformGfxCreateShader(GfxShaderType type, const char* src) {
     constexpr int SHADER_MAX_LEN = 4096;
     return jsCreateShader(static_cast<u8>(type), src, strlen(src, SHADER_MAX_LEN));
@@ -149,6 +159,11 @@ GfxHandle platformGfxCreateBuffer(const float* data, usize count) {
 
 void platformGfxDraw(GfxHandle program, GfxHandle buffer, usize vertCount) {
     jsDraw(program, buffer, vertCount);
+}
+
+void platformGfxSetUniformMat4(GfxHandle program, const char* name, const Mat4& matrix) {
+    constexpr int UNIFORM_NAME_MAX_LEN = 64;
+    jsSetUniformMat4(program, name, strlen(name, UNIFORM_NAME_MAX_LEN), matrix.data); 
 }
 
 }

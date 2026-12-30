@@ -13,17 +13,24 @@ namespace Game {
     }
 
     void* ArenaAllocator::alloc(usize size, usize align) {
-        uptr baseOffset = reinterpret_cast<uptr>(mBasePtr);
-        uptr alignedOffset = alignUp(baseOffset + mSize, align);
-        usize alignedSize = alignedOffset + size - baseOffset;
+        if (size == 0 || !isPowerOfTwo(align)) {
+            logErr("invalid size or align! size: ", size, " , align: ", align);
+            return nullptr;
+        }
 
-        if (alignedSize > mCapacity) {
+        usize remaining = mCapacity - mSize;
+
+        uptr start = reinterpret_cast<uptr>(mBasePtr) + mSize;
+        uptr startAligned = alignUp(start, align);
+        usize alignPadding = startAligned - start;
+
+        if (alignPadding > remaining || size > remaining - alignPadding) {
             logErr("arena allocator out of mem! exceeded capacity ", mCapacity);
             return nullptr;
         }
 
-        mSize = alignedSize;
-        return reinterpret_cast<void*>(alignedOffset);
+        mSize += alignPadding + size;
+        return reinterpret_cast<void*>(startAligned);
     }
 
     void ArenaAllocator::free(void* data) {

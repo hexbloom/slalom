@@ -14,11 +14,10 @@ void GameState::bootstrap() {
         return;
     }
 
-    uptr memPtr = reinterpret_cast<uptr>(gamePtr) + sizeof(GameState);
-    usize memSize = GAME_MEM_SIZE - (memPtr - reinterpret_cast<uptr>(gamePtr));
-
-    sInstance = reinterpret_cast<GameState*>(gamePtr);
-    *sInstance = GameState(reinterpret_cast<void*>(memPtr), memSize);
+    uptr gameOffset = reinterpret_cast<uptr>(gamePtr);
+    uptr memOffset = gameOffset + sizeof(GameState);
+    usize memSize = GAME_MEM_SIZE - (memOffset - gameOffset);
+    sInstance = new(gamePtr) GameState(reinterpret_cast<void*>(memOffset), memSize);
 }
 
 GameState* GameState::get() {

@@ -10,6 +10,10 @@ class GameState {
 public:
     GameState(void* memPtr, usize memSize)
         : mMem(memPtr, memSize), mInput(), mGfx(), mPrevTime(0), mAccumulator(0) {}
+    GameState(const GameState&) = delete;
+    GameState& operator=(const GameState&) = delete;
+    GameState(GameState&&) = delete;
+    GameState& operator=(GameState&&) = delete;
 
     static void bootstrap();
     static GameState* get();

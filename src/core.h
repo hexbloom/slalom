@@ -16,10 +16,12 @@ To bitCast(From x) {
     return result;
 }
 
+// assumes power of two
 template <typename T>
     requires(IsUnsigned<T>::value)
 T alignUp(T x, usize align) {
-    return ((x + align - 1) / align) * align;
+    usize alignMask = align - 1;
+    return static_cast<T>((static_cast<usize>(x) + alignMask) & ~alignMask);
 }
 
 bool isPowerOfTwo(usize val);

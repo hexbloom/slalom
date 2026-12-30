@@ -12,7 +12,7 @@ struct Allocator {
         if (ptr == nullptr) {
             return nullptr;
         }
-        return new (ptr) T(static_cast<Args&&>(args)...);
+        return new(ptr) T(static_cast<Args&&>(args)...);
     }
     
     template <typename T>
@@ -42,6 +42,10 @@ struct Allocator {
 class ArenaAllocator {
 public:
     ArenaAllocator(void* basePtr, usize capacity) : mBasePtr(basePtr), mSize(0), mCapacity(capacity) {}
+    ArenaAllocator(const ArenaAllocator&) = delete;
+    ArenaAllocator& operator=(const ArenaAllocator&) = delete;
+    ArenaAllocator(ArenaAllocator&&) = delete;
+    ArenaAllocator& operator=(ArenaAllocator&&) = delete;
 
     static ArenaAllocator* create(Allocator allocator, usize capacity, usize align);
 
@@ -72,6 +76,10 @@ private:
 class Mem {
 public:
     Mem(void* basePtr, usize capacity) : mArena(basePtr, capacity), mAllocator(mArena.allocator()) {}
+    Mem(const Mem&) = delete;
+    Mem& operator=(const Mem&) = delete;
+    Mem(Mem&&) = delete;
+    Mem& operator=(Mem&&) = delete;
 
     usize size() const { return mArena.size(); }
     usize capacity() const { return mArena.capacity(); }

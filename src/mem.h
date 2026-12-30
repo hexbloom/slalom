@@ -72,7 +72,7 @@ struct Allocator {
 
 class ArenaAllocator {
 public:
-    ArenaAllocator(void* basePtr, usize capacity) : mBasePtr(basePtr), mSize(0), mCapacity(capacity) {}
+    ArenaAllocator(void* basePtr, usize capacity) : mBasePtr(basePtr), mCapacity(capacity) {}
     ArenaAllocator(const ArenaAllocator&) = delete;
     ArenaAllocator& operator=(const ArenaAllocator&) = delete;
     ArenaAllocator(ArenaAllocator&&) = delete;
@@ -99,9 +99,9 @@ private:
     void* alloc(usize size, usize align);
     void free(void* ptr);
 
-    void* mBasePtr;
-    usize mSize;
-    usize mCapacity;
+    void* mBasePtr = nullptr;
+    usize mSize = 0;
+    usize mCapacity = 0;
 };
 
 class Mem {

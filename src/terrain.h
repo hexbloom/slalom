@@ -8,8 +8,6 @@ namespace Game {
 
 class Terrain {
 public:
-    Terrain() : mVertices(nullptr), mProgram(GFX_HANDLE_INVALID), mBuffer(GFX_HANDLE_INVALID) {}
-
     void init(Gfx& gfx, Allocator allocator);
     void render(Gfx& gfx, const Camera& camera);
 
@@ -18,9 +16,9 @@ private:
     void generateTerrain();
     void addVertex(usize& index, Vec3 vertex);
 
-    float* mVertices;
-    GfxHandle mProgram;
-    GfxHandle mBuffer;
+    float* mVertices = nullptr;
+    GfxHandle mProgram = GFX_HANDLE_INVALID;
+    GfxHandle mBuffer = GFX_HANDLE_INVALID;
 };
 
 }

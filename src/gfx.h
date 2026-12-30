@@ -19,7 +19,6 @@ void strFormat(Str& str, GfxShaderType val);
 
 class Gfx {
 public:
-    Gfx() {}
     void init();
     void renderBegin();
 

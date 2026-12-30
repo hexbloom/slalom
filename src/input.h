@@ -12,12 +12,12 @@ enum class InputMask : u8 {
 
 class Input {
 public:
-    Input() : mCur(InputMask::None) {}
     void update();
 
     bool isDown(InputMask input) const;
+
 private:
-    InputMask mCur; 
+    InputMask mCur = InputMask::None; 
 };
 
 }

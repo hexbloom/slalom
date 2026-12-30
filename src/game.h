@@ -10,17 +10,7 @@ namespace Game {
 
 class GameState {
 public:
-    GameState(void* memPtr, usize memSize) :
-        mMem(memPtr, memSize),
-        mInput(),
-        mGfx(),
-        mCamera(),
-        mTerrain(),
-        mPlayer(),
-        mAllocator(),
-        mPrevTime(0),
-        mAccumulator(0)
-    {}
+    GameState(void* memPtr, usize memSize) : mMem(memPtr, memSize) {}
     GameState(const GameState&) = delete;
     GameState& operator=(const GameState&) = delete;
     GameState(GameState&&) = delete;
@@ -38,14 +28,14 @@ private:
     static GameState* sInstance;
 
     Mem mMem;
-    Input mInput;
-    Gfx mGfx;
-    Camera mCamera;
-    Terrain mTerrain;
-    Player mPlayer;
-    Allocator mAllocator;
-    f64 mPrevTime;
-    f64 mAccumulator;
+    Input mInput = Input();
+    Gfx mGfx = Gfx();
+    Camera mCamera = Camera();
+    Terrain mTerrain = Terrain();
+    Player mPlayer = Player();
+    Allocator mAllocator = Allocator();
+    f64 mPrevTime = 0.0;
+    f64 mAccumulator = 0.0;
 };
 
 }

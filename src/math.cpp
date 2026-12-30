@@ -5,7 +5,7 @@ namespace Game {
 // https://github.com/z-libs/zmath.h
 
 bool isInf(float x) {
-    u32 u = (x);
+    u32 u = bitCast<u32>(x);
     return (u & 0x7FFFFFFF) == 0x7F800000;
 }
 
@@ -276,14 +276,16 @@ Mat4 Mat4::operator*(Mat4 other) const {
 }
 
 Mat4& Mat4::operator*=(Mat4 other) {
+    Mat4 result = {};
     for (int i = 0; i < 4; ++i) {
         for (int j = 0; j < 4; ++j) {
             for (int k = 0; k < 4; ++k) {
-                (*this)(j, i) += (*this)(j, k) * other(k, i);
+                result(j, i) += (*this)(j, k) * other(k, i);
             }
         }
     }
 
+    *this = result;
     return *this;
 }
 

@@ -15,12 +15,12 @@ constexpr float SQRT2     = 1.41421356237f;
 constexpr float FLOAT_INF = (1e30f * 1e30f);
 
 template <typename T>
-bool min(const T& a, const T& b) {
+T min(const T& a, const T& b) {
     return (a < b) ? a : b;
 }
 
 template <typename T>
-bool max(const T& a, const T& b) {
+T max(const T& a, const T& b) {
     return (a < b) ? b : a;
 }
 

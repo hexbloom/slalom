@@ -13,9 +13,9 @@ public:
     void init(Gfx& gfx, Allocator allocator);
     void render(Gfx& gfx, const Camera& camera);
 
+    float heightAt(float x, float z) const;
 private:
     void generateTerrain();
-    float terrainHeight(float x, float z);
     void addVertex(usize& index, Vec3 vertex);
 
     float* mVertices;

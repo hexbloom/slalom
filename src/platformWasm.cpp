@@ -101,7 +101,7 @@ int update()
 
 namespace Game {
 
-f64 platformTime() {
+f64 platformTimeElapsed() {
     return jsGetTime();
 }
 
@@ -128,7 +128,7 @@ void* platformMemAlloc(usize size, usize align) {
 }
 
 
-InputMask platformInputMask() {
+InputMask platformGetInputMask() {
     return InputMask(jsGetInputMask());
 }
 

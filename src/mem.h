@@ -122,4 +122,6 @@ private:
     Allocator mAllocator;
 };
 
+void* memAlloc(usize size, usize align);
+
 }

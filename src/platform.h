@@ -8,13 +8,13 @@
 
 namespace Game {
 
-f64 platformTime();
+f64 platformTimeElapsed();
 
 void platformLog(LogLevel level, const char* msg, int len);
 
 void* platformMemAlloc(usize size, usize align);
 
-InputMask platformInputMask();
+InputMask platformGetInputMask();
 
 void platformGfxClearColor(float r, float g, float b, float a);
 void platformGfxClear();

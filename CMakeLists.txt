@@ -13,8 +13,10 @@ add_executable(game
     src/math.cpp
     src/mem.cpp
     src/platformWasm.cpp
+    src/player.cpp
     src/str.cpp
     src/terrain.cpp
+    src/time.cpp
 )
 
 set_target_properties(game PROPERTIES

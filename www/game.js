@@ -43,7 +43,7 @@ const game = {
         window.addEventListener("keyup", game.keyUp);
         window.addEventListener("resize", game.resizeCanvas);
         window.addEventListener("blur", game.windowLostFocus);
-        game.canvas.addEventListener("pointerup", game.pointerUp);
+        window.addEventListener("pointerup", game.pointerUp);
         game.canvas.addEventListener("pointerdown", game.pointerDown);
         game.canvas.addEventListener("pointermove", game.pointerMove);
         game.canvas.addEventListener("pointercancel", game.pointerCancel);

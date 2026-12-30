@@ -1,7 +1,7 @@
 #include "game.h"
 #include "err.h"
 #include "log.h"
-#include "platform.h"
+#include "time.h"
 
 namespace Game {
 
@@ -9,7 +9,7 @@ GameState* GameState::sInstance = nullptr;
 
 void GameState::bootstrap() {
     constexpr usize GAME_MEM_SIZE = 1024 * 1024;
-    void* gamePtr = platformMemAlloc(GAME_MEM_SIZE, alignof(GameState));
+    void* gamePtr = memAlloc(GAME_MEM_SIZE, alignof(GameState));
     if (gamePtr == nullptr) {
         return;
     }
@@ -28,15 +28,13 @@ void GameState::init() {
     mAllocator = mMem.newArena(1023 * 1024, 16);
     mGfx.init();
     mTerrain.init(mGfx, mAllocator);
-    mCamera = { Vec3(0.0f, 6.0f, 4.0f), Vec3(0.0f, -4.0f, -35.0f), 55.0f, 0.1f, 150.0f };
-    mPrevTime = platformTime();
+    mCamera.init(Vec3(0.0f, 6.0f, 4.0f), Vec3(0.0f, -4.0f, -35.0f), 55.0f, 0.1f, 150.0f);
+    mPlayer.init(Vec3(0.0f, 0.0f, -2.0f), 18.0f, 10.0f, 8.0f, mTerrain);
+    mPrevTime = timeElapsed();
 }
 
 void GameState::update() {
-    constexpr f64 DELTA_TIME = 1.0 / 60.0;
-    constexpr f64 MAX_DELTA_TIME = 0.25;
-
-    f64 curTime = platformTime();
+    f64 curTime = timeElapsed();
     f64 dt = curTime - mPrevTime;
 
     if (dt > MAX_DELTA_TIME) {
@@ -45,7 +43,6 @@ void GameState::update() {
 
     mAccumulator += dt;
 
-    mInput.update(platformInputMask());
     while (mAccumulator >= DELTA_TIME) {
         sim();
         mAccumulator -= DELTA_TIME;
@@ -57,10 +54,13 @@ void GameState::update() {
 }
 
 void GameState::sim() {
-
+    mInput.update();
+    mPlayer.update(mInput, mTerrain);
 }
 
 void GameState::pres() {
+    mCamera.update(mPlayer);
+
     mGfx.renderBegin();
     mTerrain.render(mGfx, mCamera);
 }

@@ -42,6 +42,12 @@ void Terrain::render(Gfx& gfx, const Camera& camera) {
     gfx.draw(mProgram, mBuffer, TERRAIN_VERTEX_COUNT);
 }
 
+float Terrain::heightAt(float x, float z) const {
+    (void)x;
+    float distance = -z;
+    return -TERRAIN_SLOPE * distance + 0.8f * sin(distance * 0.11f + z * 0.3f);
+}
+
 void Terrain::generateTerrain() {
     usize index = 0;
 
@@ -53,10 +59,10 @@ void Terrain::generateTerrain() {
             float x0 = -TERRAIN_WIDTH * 0.5f + TERRAIN_WIDTH * static_cast<float>(col) / (TERRAIN_COLS - 1);
             float x1 = -TERRAIN_WIDTH * 0.5f + TERRAIN_WIDTH * static_cast<float>(col + 1) / (TERRAIN_COLS - 1);
 
-            Vec3 a = { x0, terrainHeight(x0, z0), z0 };
-            Vec3 b = { x1, terrainHeight(x1, z0), z0 };
-            Vec3 c = { x0, terrainHeight(x0, z1), z1 };
-            Vec3 d = { x1, terrainHeight(x1, z1), z1 };
+            Vec3 a = { x0, heightAt(x0, z0), z0 };
+            Vec3 b = { x1, heightAt(x1, z0), z0 };
+            Vec3 c = { x0, heightAt(x0, z1), z1 };
+            Vec3 d = { x1, heightAt(x1, z1), z1 };
 
             addVertex(index, a);
             addVertex(index, b);
@@ -67,12 +73,6 @@ void Terrain::generateTerrain() {
             addVertex(index, c);
         }
     }
-}
-
-float Terrain::terrainHeight(float x, float z) {
-    (void)x;
-    float distance = -z;
-    return -TERRAIN_SLOPE * distance + 0.8f * sin(distance * 0.11f + z * 0.3f);
 }
 
 void Terrain::addVertex(usize& index, Vec3 vertex) {

@@ -4,17 +4,24 @@
 
 namespace Game {
 
-struct Camera {
+class Player;
+
+class Camera {
+public:
+    void init(Vec3 pos, Vec3 target, float fov, float nearPlane, float farPlane);
+    void update(const Player& player);
+
     Mat4 view() const;
     Mat4 proj(float aspect) const;
 
     static constexpr Vec3 UP = { 0, 1, 0 };
 
-    Vec3 pos;
-    Vec3 target;
-    float fov;
-    float nearPlane;
-    float farPlane;
+private:
+    Vec3 mPos;
+    Vec3 mTarget;
+    float mFov;
+    float mNearPlane;
+    float mFarPlane;
 };
 
 }

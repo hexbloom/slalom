@@ -4,14 +4,23 @@
 #include "input.h"
 #include "mem.h"
 #include "terrain.h"
+#include "player.h"
 
 namespace Game {
 
 class GameState {
 public:
-    GameState(void* memPtr, usize memSize)
-        : mMem(memPtr, memSize), mInput(), mGfx(), mCamera(), mTerrain(), mAllocator(),
-          mPrevTime(0), mAccumulator(0) {}
+    GameState(void* memPtr, usize memSize) :
+        mMem(memPtr, memSize),
+        mInput(),
+        mGfx(),
+        mCamera(),
+        mTerrain(),
+        mPlayer(),
+        mAllocator(),
+        mPrevTime(0),
+        mAccumulator(0)
+    {}
     GameState(const GameState&) = delete;
     GameState& operator=(const GameState&) = delete;
     GameState(GameState&&) = delete;
@@ -33,6 +42,7 @@ private:
     Gfx mGfx;
     Camera mCamera;
     Terrain mTerrain;
+    Player mPlayer;
     Allocator mAllocator;
     f64 mPrevTime;
     f64 mAccumulator;

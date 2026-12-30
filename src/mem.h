@@ -16,15 +16,15 @@ struct Allocator {
     }
 
     template <typename T, typename ...Args>
-    T* alloc(usize count, Args&&... args) {
-        void* ptr = allocBytes(sizeof(T) * count, alignof(T));
+    T* createArray(usize count, Args&&... args) {
+        T* ptr = reinterpret_cast<T*>(allocBytes(sizeof(T) * count, alignof(T)));
         if (ptr == nullptr) {
             return nullptr;
         }
         for (usize i = 0; i < count; ++i) {
-            new (ptrIncrement(ptr, sizeof(T) * i)) T(static_cast<Args&&>(args)...);
+            new (&ptr[i]) T(static_cast<Args&&>(args)...);
         }
-        return reinterpret_cast<T*>(ptr);
+        return ptr;
     }
     
     template <typename T>
@@ -33,7 +33,18 @@ struct Allocator {
             return;
         }
         ptr->~T();
-        free(ptr);
+        freeBytes(ptr);
+    }
+
+    template <typename T>
+    void destroyArray(usize count, T* ptr) {
+        if (ptr == nullptr) {
+            return;
+        }
+        for (usize i = count; i > 0; --i) {
+            ptr[i - 1].~T();
+        }
+        freeBytes(ptr);
     }
 
     inline void* allocBytes(usize size, usize align) { 
@@ -45,7 +56,7 @@ struct Allocator {
         return allocFn(ctx, size, align);
     }
 
-    inline void free(void* ptr) { 
+    inline void freeBytes(void* ptr) { 
         if (freeFn == nullptr) {
             logErr("allocator failed to free: no free fn!");
             return;

@@ -26,7 +26,7 @@ void Terrain::init(Gfx& gfx, Allocator allocator) {
     }
 
     constexpr usize TERRAIN_VERTEX_DATA_COUNT = TERRAIN_VERTEX_COUNT * 3;
-    mVertices = allocator.alloc<float>(TERRAIN_VERTEX_DATA_COUNT);
+    mVertices = allocator.createArray<float>(TERRAIN_VERTEX_DATA_COUNT);
     if (mVertices == nullptr) {
         return;
     }

@@ -11,7 +11,7 @@ namespace Game {
 
         ArenaAllocator* arena = allocator.create<ArenaAllocator>(basePtr, capacity);
         if (arena == nullptr) {
-            allocator.free(basePtr);
+            allocator.freeBytes(basePtr);
         }
 
         return arena;

@@ -5,6 +5,7 @@
 namespace Game {
 
 void memcpy(void* dst, const void* src, usize len);
+void memmove(void* dst, const void* src, usize len);
 int strlen(const char* str, int maxLen);
 bool strcmp(const char* a, const char* b, int maxLen);
 

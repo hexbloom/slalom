@@ -5,8 +5,24 @@ namespace Game {
 void memcpy(void* dst, const void* src, usize len) {
     u8* dstBytes = reinterpret_cast<u8*>(dst);
     const u8* srcBytes = reinterpret_cast<const u8*>(src);
-    for (usize i = 0; i < len; ++i) {
-        dstBytes[i] = srcBytes[i];
+    while (len--) {
+        *dstBytes++ = *srcBytes++;
+    }
+}
+
+void memmove(void* dst, const void* src, usize len) {
+    u8* dstBytes = reinterpret_cast<u8*>(dst);
+    const u8* srcBytes = reinterpret_cast<const u8*>(src);
+    if (dstBytes < srcBytes) {
+        while (len--) {
+            *dstBytes++ = *srcBytes++;
+        }
+    } else {
+        u8* lastDst = dstBytes + (len - 1);
+        const u8* lastSrc = srcBytes + (len - 1);
+        while (len--) {
+            *lastDst-- = *lastSrc--;
+        }
     }
 }
 

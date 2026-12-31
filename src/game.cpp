@@ -1,3 +1,4 @@
+#include "arrayList.h"
 #include "game.h"
 #include "err.h"
 #include "log.h"
@@ -26,6 +27,7 @@ GameState* GameState::get() {
 
 void GameState::init() {
     mAllocator = mMem.newArena(1023 * 1024, 16);
+
     mGfx.init();
     mTerrain.init(mGfx, mAllocator);
     mCamera.init(Vec3(0.0f, 6.0f, 4.0f), Vec3(0.0f, -4.0f, -35.0f), 55.0f, 0.1f, 150.0f);

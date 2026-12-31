@@ -14,6 +14,7 @@ add_executable(game
     src/mem.cpp
     src/platformWasm.cpp
     src/player.cpp
+    src/rand.cpp
     src/str.cpp
     src/terrain.cpp
     src/time.cpp

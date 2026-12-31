@@ -1,6 +1,6 @@
 #pragma once
 
-#include "math.h"
+#include "types.h"
 
 namespace Game {
     constexpr f64 DELTA_TIME = 1.0 / 60.0;

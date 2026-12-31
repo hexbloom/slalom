@@ -15,20 +15,55 @@ public:
         mAllocator = allocator;
     }
     
-    ArrayList(const ArrayList& other) : ArrayList(other.mAllocator, other.mCapacity) {
-        for (usize i = 0; i < mSize; ++i) {
-            mData[i] = other.mData[i];
-        } 
-        mSize = other.mSize;
+    ArrayList(const ArrayList& other) {
+        *this = other;
     }
 
     ArrayList& operator=(const ArrayList& other) {
-        mAllocator.freeBytes(mData);
-        *this = ArrayList(other);
+        if (&other == this) {
+            return *this;
+        }
+
+        Allocator allocatorCopy = other.mAllocator;
+        T* dataCopy = nullptr;
+        if (other.mCapacity > 0) {
+            dataCopy = static_cast<T*>(allocatorCopy.allocBytes(sizeof(T) * other.mCapacity, alignof(T)));
+            if (dataCopy == nullptr) {
+                return *this;
+            }
+
+            for (usize i = 0; i < other.mSize; ++i) {
+                new(&dataCopy[i]) T(other.mData[i]);
+            } 
+        }
+
+        clear();
+        if (mData != nullptr) {
+            mAllocator.freeBytes(mData);
+        }
+
+        mData = dataCopy;
+        mSize = other.mSize;
+        mCapacity = other.mCapacity;
+        mAllocator = allocatorCopy;
+
         return *this;
     }
 
     ArrayList(ArrayList&& other) {
+        *this = static_cast<ArrayList&&>(other);
+    }
+
+    ArrayList& operator=(ArrayList&& other) {
+        if (&other == this) {
+            return *this;
+        }
+
+        clear();
+        if (mData != nullptr) {
+            mAllocator.freeBytes(mData);
+        }
+
         mData = other.mData;
         mSize = other.mSize;
         mCapacity = other.mCapacity;
@@ -37,16 +72,15 @@ public:
         other.mData = nullptr;
         other.mSize = 0;
         other.mCapacity = 0;
-        other.mAllocator = {};
-    }
 
-    ArrayList& operator=(ArrayList&& other) {
-        *this = ArrayList(other);
         return *this;
     }
 
     ~ArrayList() {
-        mAllocator.freeBytes(mData);
+        clear();
+        if (mData != nullptr) {
+            mAllocator.freeBytes(mData);
+        }
     }
 
     T& operator[](usize index) {
@@ -59,36 +93,57 @@ public:
 
     void push(const T& data) {
         if (mSize >= mCapacity) {
-            reserve(mCapacity << 1);
+            constexpr usize INITIAL_CAPACITY = 4;
+            usize newCapacity = mCapacity == 0 ? INITIAL_CAPACITY : mCapacity * 2;
+            if (!reserve(newCapacity)) {
+                return;
+            }
         }
 
-        mData[mSize] = data;
+        new (&mData[mSize]) T(data);
         mSize++;
     }
 
-    void reserve(usize newCapacity) {
+    bool reserve(usize newCapacity) {
         if (newCapacity <= mCapacity) {
-            return;
+            return false;
         }
 
         T* newData = static_cast<T*>(mAllocator.allocBytes(sizeof(T) * newCapacity, alignof(T)));
-        if (mSize > 0) {
-            memmove(newData, mData, sizeof(T) * mSize);
+        if (newData == nullptr) {
+            return false;
+        }
+        for (usize i = 0; i < mSize; ++i) {
+            new(&newData[i]) T(static_cast<T&&>(mData[i]));
+            mData[i].~T();
         }
         mAllocator.freeBytes(mData);
         mData = newData;
         mCapacity = newCapacity;
+
+        return true;
+    }
+
+    void clear() {
+        if (mData == nullptr) {
+            return;
+        }
+
+        while (mSize > 0) {
+            mData[mSize - 1].~T();
+            mSize--;
+        }
     }
 
     inline usize size() const { return mSize; }
     inline usize capacity() const { return mCapacity; }
-    inline bool empty() const { return size() == 0; }
+    inline bool isEmpty() const { return size() == 0; }
 
 private:
-    T* mData;
-    usize mSize;
-    usize mCapacity;
-    Allocator mAllocator;
+    T* mData = nullptr;
+    usize mSize = 0;
+    usize mCapacity = 0;
+    Allocator mAllocator = {};
 };
 
 }

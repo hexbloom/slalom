@@ -51,11 +51,19 @@ float Rand::next() {
 }
 
 float Rand::range(float min, float max) {
+    if (min >= max) {
+        return min;
+    }
     return min + (next() * (max - min));
 }
 
 int Rand::rangeInt(int min, int max) {
-    return round(range(static_cast<float>(min), static_cast<float>(max)));
+    if (min >= max) {
+        return min;
+    }
+
+    u64 diff = static_cast<u64>(max - min);
+    return static_cast<int>(nextRaw() % diff) + min;
 }
 
 }

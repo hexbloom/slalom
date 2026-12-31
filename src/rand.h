@@ -5,8 +5,9 @@
 namespace Game {
 
 class Rand {
+public:
     Rand() : Rand(timeElapsed()) {}
-    Rand(u64 seed);
+    explicit Rand(u64 seed);
 
     u64 nextRaw();
     float next();

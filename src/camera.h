@@ -17,8 +17,8 @@ public:
     static constexpr Vec3 UP = { 0.0f, 1.0f, 0.0f };
 
 private:
-    Vec3 mPos = Vec3();
-    Vec3 mTarget = Vec3();
+    Vec3 mPos;
+    Vec3 mTarget;
     float mFov = 0.0f;
     float mNearPlane = 0.0f;
     float mFarPlane = 0.0f;

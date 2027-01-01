@@ -1,9 +1,10 @@
 #pragma once
 
+#include "camera.h"
+#include "course.h"
 #include "gfx.h"
 #include "input.h"
 #include "mem.h"
-#include "terrain.h"
 #include "player.h"
 
 namespace Game {
@@ -28,12 +29,12 @@ private:
     static GameState* sInstance;
 
     Mem mMem;
-    Input mInput = Input();
-    Gfx mGfx = Gfx();
-    Camera mCamera = Camera();
-    Terrain mTerrain = Terrain();
-    Player mPlayer = Player();
-    Allocator mAllocator = Allocator();
+    Input mInput;
+    Gfx mGfx;
+    Camera mCamera;
+    Course mCourse;
+    Player mPlayer;
+    Allocator mAllocator;
     f64 mPrevTime = 0.0;
     f64 mAccumulator = 0.0;
 };

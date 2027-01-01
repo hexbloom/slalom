@@ -29,9 +29,9 @@ void GameState::init() {
     mAllocator = mMem.newArena(1023 * 1024, 16);
 
     mGfx.init();
-    mTerrain.init(mGfx, mAllocator);
     mCamera.init(Vec3(0.0f, 6.0f, 4.0f), Vec3(0.0f, -4.0f, -35.0f), 55.0f, 0.1f, 150.0f);
-    mPlayer.init(Vec3(0.0f, 0.0f, -2.0f), 18.0f, 10.0f, 8.0f, mTerrain);
+    mCourse.init(mGfx, mAllocator, 0x12345678);
+    mPlayer.init(Vec3(0.0f, 0.0f, -2.0f), 18.0f, 10.0f, 8.0f, mCourse.terrain());
     mPrevTime = timeElapsed();
 }
 
@@ -57,14 +57,14 @@ void GameState::update() {
 
 void GameState::sim() {
     mInput.update();
-    mPlayer.update(mInput, mTerrain);
+    mPlayer.update(mInput, mCourse.terrain());
 }
 
 void GameState::pres() {
     mCamera.update(mPlayer);
 
     mGfx.renderBegin();
-    mTerrain.render(mGfx, mCamera);
+    mCourse.render(mGfx, mCamera);
 }
 
 }

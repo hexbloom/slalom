@@ -23,7 +23,7 @@ R"( #version 300 es
     }
 )";
 
-constexpr char FRAGMENT_SHADER[] = 
+constexpr char TERRAIN_FRAGMENT_SHADER[] = 
 R"( #version 300 es
 
     precision highp float;
@@ -35,14 +35,32 @@ R"( #version 300 es
 
     void main() {
         vec3 skyColor = vec3(0.0, 0.0, 0.0);
-        vec3 lowColor = vec3(0.08, 0.16, 0.13);
-        vec3 highColor = vec3(0.18, 0.28, 0.19);
+        vec3 lowColor = vec3(0.1, 0.2, 0.3);
+        vec3 highColor = vec3(0.2, 0.3, 0.2);
 
         float heightMap = smoothstep(-10.0, 0.0, vHeight);
         float fog = smoothstep(35.0, 200.0, vDistance);
         vec3 terrainColor = mix(lowColor, highColor, heightMap);
 
         outColor = vec4(mix(terrainColor, skyColor, fog), 1.0);
+    }
+)";
+
+constexpr char OBJECT_FRAGMENT_SHADER[] =
+R"( #version 300 es
+
+    precision highp float;
+
+    in float vDistance;
+
+    out vec4 outColor;
+
+    void main() {
+        vec3 skyColor = vec3(0.0, 0.0, 0.0);
+        vec3 objectColor = vec3(1.0, 0.0, 0.0);
+
+        float fog = smoothstep(35.0, 200.0, vDistance);
+        outColor = vec4(mix(objectColor, skyColor, fog), 1.0);
     }
 )";
 

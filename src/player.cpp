@@ -1,6 +1,6 @@
 #include "player.h"
+#include "course.h"
 #include "input.h"
-#include "terrain.h"
 #include "time.h"
 
 namespace Game {

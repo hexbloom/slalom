@@ -8,6 +8,14 @@ namespace Game {
 template<typename T>
 class ArrayList {
 public:
+    ArrayList() {
+        mData = nullptr;
+        mSize = 0;
+        mCapacity = 0;
+        mAllocator = {};
+    }
+
+    ArrayList(Allocator allocator) : ArrayList(allocator, INITIAL_CAPACITY) {}
     ArrayList(Allocator allocator, usize capacity) {
         mData = static_cast<T*>(allocator.allocBytes(sizeof(T) * capacity, alignof(T)));
         mSize = 0;
@@ -93,7 +101,6 @@ public:
 
     void push(const T& data) {
         if (mSize >= mCapacity) {
-            constexpr usize INITIAL_CAPACITY = 4;
             usize newCapacity = mCapacity == 0 ? INITIAL_CAPACITY : mCapacity * 2;
             if (!reserve(newCapacity)) {
                 return;
@@ -105,7 +112,7 @@ public:
     }
 
     bool reserve(usize newCapacity) {
-        if (newCapacity <= mCapacity) {
+        if (!mAllocator.isValid() || newCapacity <= mCapacity) {
             return false;
         }
 
@@ -135,15 +142,18 @@ public:
         }
     }
 
+    inline const T* data() const { return mData; }
     inline usize size() const { return mSize; }
     inline usize capacity() const { return mCapacity; }
     inline bool isEmpty() const { return size() == 0; }
 
 private:
+    static constexpr usize INITIAL_CAPACITY = 4;
+
     T* mData = nullptr;
     usize mSize = 0;
     usize mCapacity = 0;
-    Allocator mAllocator = {};
+    Allocator mAllocator;
 };
 
 }

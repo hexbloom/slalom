@@ -5,6 +5,7 @@ project(Slalom LANGUAGES CXX)
 add_executable(game
     src/camera.cpp
     src/core.cpp
+    src/course.cpp
     src/err.cpp
     src/game.cpp
     src/gfx.cpp
@@ -16,7 +17,6 @@ add_executable(game
     src/player.cpp
     src/rand.cpp
     src/str.cpp
-    src/terrain.cpp
     src/time.cpp
 )
 

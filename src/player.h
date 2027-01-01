@@ -17,7 +17,7 @@ public:
 private:
     void snapToTerrain(const Terrain& terrain);
 
-    Vec3 mPos = Vec3();
+    Vec3 mPos;
     float mMoveSpeed = 0.0f;
     float mTurnSpeed = 0.0f;
     float mBounds = 0.0f;

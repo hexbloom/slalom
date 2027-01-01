@@ -65,6 +65,10 @@ struct Allocator {
         freeFn(ctx, ptr); 
     }
 
+    inline bool isValid() const {
+        return allocFn != nullptr && freeFn != nullptr;
+    }
+
     void* (*allocFn)(void* ctx, usize size, usize align);
     void (*freeFn)(void* ctx, void* ptr);
     void* ctx;

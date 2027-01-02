@@ -5,6 +5,7 @@
 #include "gfx.h"
 #include "math.h"
 #include "mem.h"
+#include "player.h"
 #include "rand.h"
 
 namespace Game {
@@ -30,27 +31,41 @@ private:
     GfxHandle mBuffer = GFX_HANDLE_INVALID;
 };
 
+enum class GateResult : u8 {
+    None,
+    Pass,
+    Miss,
+};
+
 class Gate {
 public:
     void init(Gfx& gfx, Vec3 position, const Terrain& terrain, Allocator allocator);
     void render(Gfx& gfx, const Camera& camera, GfxHandle program);
 
+    GateResult checkPlayerCrossed(const Player& player);
+
 private:
-    Vec3 mPos = {};
-    // float mWidth = 5.0f;
+    Vec3 mPos;
+    Vec3 mLastPlayerPos;
+    bool mHasLastPlayerPos = false;
+    GateResult mResult = GateResult::None;
+    float mWidth = 5.0f;
     float mHeight = 3.0f;
     ArrayList<float> mVertices;
     GfxHandle mBuffer = GFX_HANDLE_INVALID;
 };
 
-class Obstacle {
+class Collectible {
 public:
     void init(Gfx& gfx, Vec3 position, float radius, const Terrain& terrain, Allocator allocator);
     void render(Gfx& gfx, const Camera& camera, GfxHandle program);
 
+    bool tryCollect(const Player& player);
+
 private:
     Vec3 mPos = {};
     float mRadius = 0.75f;
+    bool mCollected = false;
     ArrayList<float> mVertices;
     GfxHandle mBuffer = GFX_HANDLE_INVALID;
 };
@@ -58,22 +73,41 @@ private:
 class Course {
 public:
     void init(Gfx& gfx, Allocator allocator, u64 seed);
+    void update(const Player& player);
     void render(Gfx& gfx, const Camera& camera);
 
     inline Terrain& terrain() { return mTerrain; };
     inline const Terrain& terrain() const { return mTerrain; }
 
+    bool complete() const { return mComplete; }
+
 private:
     void generateGates(Gfx& gfx, Rand& rand);
-    void generateObstacles(Gfx& gfx, Rand& rand);
+    void generateCollectibles(Gfx& gfx, Rand& rand);
 
     Terrain mTerrain;
 
     ArrayList<Gate> mGates;
-    ArrayList<Obstacle> mObstacles;
+    ArrayList<Collectible> mCollectibles;
     Allocator mAllocator;
 
+    static constexpr float START_Z = -8.0f;
+    static constexpr float GATE_PENALTY = 3.0f;
+    static constexpr u32 COLLECTIBLE_SCORE = 100;
+
+    int mGatePassCount = 0;
+    int mGateMissCount = 0;
+    int mCollectCount = 0;
+    int mScore = 0;
+
+    float mElapsedTime = 0.0;
+    float mPenaltyTime = 0.0;
+
+    float mEndZ = -240.0f;
+
     GfxHandle mObjectProgram = GFX_HANDLE_INVALID;
+
+    bool mComplete = false;
 };
 
 }

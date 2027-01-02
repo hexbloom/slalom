@@ -58,7 +58,10 @@ void GameState::update() {
 
 void GameState::sim() {
     mInput.update();
-    mPlayer.update(mInput, mCourse);
+    if (!mCourse.complete()) {
+        mPlayer.update(mInput, mCourse);
+        mCourse.update(mPlayer);
+    }
 }
 
 void GameState::pres() {

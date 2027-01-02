@@ -22,7 +22,7 @@ void Player::init(Gfx& gfx, const Course& course, Allocator allocator) {
     snapToTerrain(course.terrain());
 
     mVertices = ArrayList<float>(allocator);
-    addBox(mVertices, mPos, { 0.4f, 0.5f, 0.3f });
+    addBox(mVertices, {}, { 0.4f, 0.5f, 0.3f });
 
     mBuffer = gfx.createBuffer(mVertices.data(), mVertices.size());
 }

@@ -81,7 +81,30 @@ void Gate::render(Gfx& gfx, const Camera& camera, GfxHandle program) {
     gfx.draw(program, mBuffer, mVertices.size());
 }
 
-void Obstacle::init(Gfx& gfx, Vec3 pos, float radius, const Terrain& terrain, Allocator allocator) {
+GateResult Gate::checkPlayerCrossed(const Player& player) {
+    if (mResult != GateResult::None) {
+        return GateResult::None;
+    }
+
+    Vec3 curPlayerPos = player.pos();
+    if (mHasLastPlayerPos && mLastPlayerPos.z > mPos.z && curPlayerPos.z <= mPos.z) {
+        float t = (mPos.z - mLastPlayerPos.z) / (curPlayerPos.z - mLastPlayerPos.z);
+        float crossingX = mLastPlayerPos.x + (curPlayerPos.x - mLastPlayerPos.x) * t;
+        float halfGap = mWidth * 0.5f - player.halfWidth();
+
+        if (crossingX >= mPos.x - halfGap && crossingX <= mPos.x + halfGap) {
+            mResult = GateResult::Pass;
+        } else {
+            mResult = GateResult::Miss;
+        }
+    }
+
+    mLastPlayerPos = curPlayerPos;
+    mHasLastPlayerPos = true;
+    return mResult;
+}
+
+void Collectible::init(Gfx& gfx, Vec3 pos, float radius, const Terrain& terrain, Allocator allocator) {
     mPos = pos;
     mRadius = radius;
 
@@ -110,12 +133,31 @@ void Obstacle::init(Gfx& gfx, Vec3 pos, float radius, const Terrain& terrain, Al
     mBuffer = gfx.createBuffer(mVertices.data(), mVertices.size());
 }
 
-void Obstacle::render(Gfx& gfx, const Camera& camera, GfxHandle program) {
+void Collectible::render(Gfx& gfx, const Camera& camera, GfxHandle program) {
+    if (mCollected) {
+        return;
+    }
+
     gfx.setUniformMat4(program, "uView", camera.view());
     gfx.setUniformMat4(program, "uViewProj", camera.proj(gfx.aspectRatio()) * camera.view());
     gfx.setUniformMat4(program, "uModel", Mat4::identity());
 
     gfx.draw(program, mBuffer, mVertices.size());
+}
+
+bool Collectible::tryCollect(const Player& player) {
+    if (mCollected) {
+        return false;
+    }
+
+    Vec3 delta = player.pos() - mPos;
+    float collectRadius = mRadius + player.collectRadius();
+    if (delta.lenSq() <= collectRadius * collectRadius) {
+        mCollected = true;
+        return true;
+    }
+
+    return false;
 }
 
 void Course::init(Gfx& gfx, Allocator allocator, u64 seed) {
@@ -137,7 +179,38 @@ void Course::init(Gfx& gfx, Allocator allocator, u64 seed) {
     }
 
     generateGates(gfx, rand);
-    generateObstacles(gfx, rand);
+    generateCollectibles(gfx, rand);
+}
+
+void Course::update(const Player& player) {
+    for (usize i = 0; i < mGates.size(); ++i) {
+        GateResult result = mGates[i].checkPlayerCrossed(player);
+
+        if (result == GateResult::Pass) {
+            mGatePassCount++;
+            logInfo("gate passed: ", mGatePassCount);
+        }
+        else if (result == GateResult::Miss) {
+            mGateMissCount++;
+            mPenaltyTime += GATE_PENALTY;
+            logInfo("gate missed: ", mGateMissCount, ", penalty: ", mPenaltyTime);
+        }
+    }
+
+    for (usize i = 0; i < mCollectibles.size(); ++i) {
+        if (mCollectibles[i].tryCollect(player)) {
+            mCollectCount++;
+            mScore += COLLECTIBLE_SCORE;
+            logInfo("collected: ", mCollectCount, ", score: ", mScore);
+        }
+    }
+
+    mElapsedTime += DELTA_TIME;
+
+    if (player.pos().z < mEndZ) {
+        mComplete = true;
+        logInfo("course complete! elapsed time: ", mElapsedTime, ", penalty: ", mPenaltyTime, ", score: ", mScore);
+    }
 }
 
 void Course::render(Gfx& gfx, const Camera& camera) {
@@ -147,8 +220,8 @@ void Course::render(Gfx& gfx, const Camera& camera) {
         mGates[i].render(gfx, camera, mObjectProgram);
     }
 
-    for (usize i = 0; i < mObstacles.size(); ++i) {
-        mObstacles[i].render(gfx, camera, mObjectProgram);
+    for (usize i = 0; i < mCollectibles.size(); ++i) {
+        mCollectibles[i].render(gfx, camera, mObjectProgram);
     }
 }
 
@@ -170,19 +243,19 @@ void Course::generateGates(Gfx& gfx, Rand& rand) {
     }
 }
 
-void Course::generateObstacles(Gfx& gfx, Rand& rand) {
+void Course::generateCollectibles(Gfx& gfx, Rand& rand) {
     constexpr usize OBSTACLE_COUNT = 12;
     constexpr float OBSTACLE_SPACING = 18.0f;
 
-    mObstacles = ArrayList<Obstacle>(mAllocator, OBSTACLE_COUNT);
+    mCollectibles = ArrayList<Collectible>(mAllocator, OBSTACLE_COUNT);
     for (usize i = 0; i < OBSTACLE_COUNT; ++i) {
         float spacing = -11.0f - static_cast<float>(i) * OBSTACLE_SPACING;
         Vec3 position = { rand.range(-7.0f, 7.0f), 0.0f, spacing + rand.range(-3.0f, 3.0f) };
 
         float radius = rand.range(0.5f, 1.0f);
 
-        mObstacles.push(Obstacle());
-        mObstacles[i].init(gfx, position, radius, mTerrain, mAllocator);
+        mCollectibles.push(Collectible());
+        mCollectibles[i].init(gfx, position, radius, mTerrain, mAllocator);
     }
 }
 

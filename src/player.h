@@ -18,6 +18,8 @@ public:
     void render(Gfx& gfx, const Camera& camera);
 
     Vec3 pos() const { return mPos; }
+    float halfWidth() const { return 0.4f; }
+    float collectRadius() const { return 2.0f; }
 
 private:
     void snapToTerrain(const Terrain& terrain);

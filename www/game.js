@@ -3,12 +3,6 @@ const RESULT_SUCCESS = 1;
 const INPUT_LEFT = 1 << 0;
 const INPUT_RIGHT = 1 << 1;
 const GFX_INVALID_HANDLE = 0;
-const LogLevel = {
-    Debug: 0,
-    Info: 1,
-    Warn: 2,
-    Err: 3,
-};
 
 const game = {
     wasm: null,

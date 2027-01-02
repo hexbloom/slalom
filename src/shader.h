@@ -2,7 +2,7 @@
 
 namespace Game {
 
-constexpr char VERTEX_SHADER[] =
+constexpr char TERRAIN_VERTEX_SHADER[] =
 R"( #version 300 es
 
     layout(location = 0) in vec3 aPos;
@@ -43,6 +43,27 @@ R"( #version 300 es
         vec3 terrainColor = mix(lowColor, highColor, heightMap);
 
         outColor = vec4(mix(terrainColor, skyColor, fog), 1.0);
+    }
+)";
+
+constexpr char OBJECT_VERTEX_SHADER[] =
+R"( #version 300 es
+
+    layout(location = 0) in vec3 aPos;
+
+    uniform mat4 uView;
+    uniform mat4 uViewProj;
+    uniform mat4 uModel;
+
+    out float vDistance;
+
+    void main() {
+        vec4 worldPosition = uModel * vec4(aPos, 1.0);
+        vec4 viewPosition = uView * worldPosition;
+
+        vDistance = -viewPosition.z;
+
+        gl_Position = uViewProj * worldPosition;
     }
 )";
 

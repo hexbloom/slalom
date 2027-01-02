@@ -1,50 +1,12 @@
 #include "course.h"
+#include "geom.h"
 #include "rand.h"
 #include "shader.h"
-
-namespace {
-
-using namespace Game;
-
-void addVertex(ArrayList<float>& vertices, Vec3 v) {
-    vertices.push(v.x);
-    vertices.push(v.y);
-    vertices.push(v.z);
-}
-
-void addTri(ArrayList<float>& vertices, Vec3 a, Vec3 b, Vec3 c) {
-    addVertex(vertices, a);
-    addVertex(vertices, b);
-    addVertex(vertices, c);
-}
-
-void addQuad(ArrayList<float>& vertices, Vec3 a, Vec3 b, Vec3 c, Vec3 d) {
-    addTri(vertices, a, b, c);
-    addTri(vertices, b, d, c);
-}
-
-void addBox(ArrayList<float>& vertices, Vec3 center, Vec3 halfSize) {
-    float x0 = center.x - halfSize.x;
-    float x1 = center.x + halfSize.x;
-    float y0 = center.y - halfSize.y;
-    float y1 = center.y + halfSize.y;
-    float z0 = center.z - halfSize.z;
-    float z1 = center.z + halfSize.z;
-
-    addQuad(vertices, {x0, y0, z1}, {x1, y0, z1}, {x0, y1, z1}, {x1, y1, z1}); // front
-    addQuad(vertices, {x1, y0, z0}, {x0, y0, z0}, {x1, y1, z0}, {x0, y1, z0}); // back
-    addQuad(vertices, {x0, y0, z0}, {x0, y0, z1}, {x0, y1, z0}, {x0, y1, z1}); // left
-    addQuad(vertices, {x1, y0, z1}, {x1, y0, z0}, {x1, y1, z1}, {x1, y1, z0}); // right
-    addQuad(vertices, {x0, y1, z1}, {x1, y1, z1}, {x0, y1, z0}, {x1, y1, z0}); // top
-    addQuad(vertices, {x0, y0, z0}, {x1, y0, z0}, {x0, y0, z1}, {x1, y0, z1}); // bot
-}
-
-}
 
 namespace Game {
 
 void Terrain::init(Gfx& gfx, Allocator allocator) {
-    GfxHandle vertShader = gfx.createShader(GfxShaderType::Vertex, VERTEX_SHADER);
+    GfxHandle vertShader = gfx.createShader(GfxShaderType::Vertex, TERRAIN_VERTEX_SHADER);
     GfxHandle fragShader = gfx.createShader(GfxShaderType::Fragment, TERRAIN_FRAGMENT_SHADER);
     if (vertShader == GFX_HANDLE_INVALID || fragShader == GFX_HANDLE_INVALID) {
         return;
@@ -100,14 +62,21 @@ void Gate::init(Gfx& gfx, Vec3 pos, const Terrain& terrain, Allocator allocator)
 
     constexpr float POST_WIDTH = 0.15f;
     constexpr float POST_DEPTH = 0.15f;
+    constexpr float POST_SPACING = 3.0f;
 
-    addBox(mVertices, { mPos.x, mPos.y, mPos.z }, { POST_WIDTH, mHeight * 0.5f, POST_DEPTH });
+    float leftBoxX = mPos.x - POST_SPACING;
+    float rightBoxX = mPos.x + POST_SPACING;
+    Vec3 leftBoxPos = { leftBoxX, terrain.heightAt(leftBoxX, mPos.z), mPos.z };
+    Vec3 rightBoxPos = { rightBoxX, terrain.heightAt(rightBoxX, mPos.z), mPos.z };
+    addBox(mVertices, leftBoxPos, { POST_WIDTH, mHeight * 0.5f, POST_DEPTH });
+    addBox(mVertices, rightBoxPos, { POST_WIDTH, mHeight * 0.5f, POST_DEPTH });
     mBuffer = gfx.createBuffer(mVertices.data(), mVertices.size());
 }
 
 void Gate::render(Gfx& gfx, const Camera& camera, GfxHandle program) {
     gfx.setUniformMat4(program, "uView", camera.view());
     gfx.setUniformMat4(program, "uViewProj", camera.proj(gfx.aspectRatio()) * camera.view());
+    gfx.setUniformMat4(program, "uModel", Mat4::identity());
 
     gfx.draw(program, mBuffer, mVertices.size());
 }
@@ -144,6 +113,7 @@ void Obstacle::init(Gfx& gfx, Vec3 pos, float radius, const Terrain& terrain, Al
 void Obstacle::render(Gfx& gfx, const Camera& camera, GfxHandle program) {
     gfx.setUniformMat4(program, "uView", camera.view());
     gfx.setUniformMat4(program, "uViewProj", camera.proj(gfx.aspectRatio()) * camera.view());
+    gfx.setUniformMat4(program, "uModel", Mat4::identity());
 
     gfx.draw(program, mBuffer, mVertices.size());
 }
@@ -155,7 +125,7 @@ void Course::init(Gfx& gfx, Allocator allocator, u64 seed) {
 
     mTerrain.init(gfx, allocator);
 
-    GfxHandle vertShader = gfx.createShader(GfxShaderType::Vertex, VERTEX_SHADER);
+    GfxHandle vertShader = gfx.createShader(GfxShaderType::Vertex, OBJECT_VERTEX_SHADER);
     GfxHandle fragShader = gfx.createShader(GfxShaderType::Fragment, OBJECT_FRAGMENT_SHADER);
     if (vertShader == GFX_HANDLE_INVALID || fragShader == GFX_HANDLE_INVALID) {
         return;

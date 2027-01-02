@@ -25,7 +25,7 @@ public:
     GfxHandle createShader(GfxShaderType type, const char* src);
     GfxHandle createProgram(GfxHandle vertShader, GfxHandle fragShader);
     GfxHandle createBuffer(const float* data, usize count);
-    void draw(GfxHandle program, GfxHandle buffer, usize vertCount);
+    void draw(GfxHandle program, GfxHandle buffer, usize count);
     void setUniformMat4(GfxHandle program, const char* name, const Mat4& matrix);
     float aspectRatio();
 };

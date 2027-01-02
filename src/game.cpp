@@ -30,8 +30,9 @@ void GameState::init() {
 
     mGfx.init();
     mCamera.init(Vec3(0.0f, 6.0f, 4.0f), Vec3(0.0f, -4.0f, -35.0f), 55.0f, 0.1f, 150.0f);
-    mCourse.init(mGfx, mAllocator, 0x12345678);
-    mPlayer.init(Vec3(0.0f, 0.0f, -2.0f), 18.0f, 10.0f, 8.0f, mCourse.terrain());
+    constexpr usize COURSE_SEED = 0x12345678;
+    mCourse.init(mGfx, mAllocator, COURSE_SEED);
+    mPlayer.init(mGfx, mCourse, mAllocator);
     mPrevTime = timeElapsed();
 }
 
@@ -57,7 +58,7 @@ void GameState::update() {
 
 void GameState::sim() {
     mInput.update();
-    mPlayer.update(mInput, mCourse.terrain());
+    mPlayer.update(mInput, mCourse);
 }
 
 void GameState::pres() {
@@ -65,6 +66,7 @@ void GameState::pres() {
 
     mGfx.renderBegin();
     mCourse.render(mGfx, mCamera);
+    mPlayer.render(mGfx, mCamera);
 }
 
 }

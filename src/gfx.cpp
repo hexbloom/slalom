@@ -48,8 +48,8 @@ GfxHandle Gfx::createBuffer(const float* data, usize count) {
     return handle;
 }
 
-void Gfx::draw(GfxHandle program, GfxHandle buffer, usize vertCount) {
-    platformGfxDraw(program, buffer, vertCount);
+void Gfx::draw(GfxHandle program, GfxHandle buffer, usize count) {
+    platformGfxDraw(program, buffer, count);
 }
 
 void Gfx::setUniformMat4(GfxHandle program, const char* name, const Mat4& matrix) {

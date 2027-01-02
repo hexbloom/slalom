@@ -103,6 +103,8 @@ struct Mat4 {
     Mat4 operator*(Mat4 other) const;
     Mat4& operator*=(Mat4 other);
 
+    void setPos(Vec3 pos);
+
     static constexpr Mat4 identity() {
         return {
             1, 0, 0, 0,

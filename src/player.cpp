@@ -1,20 +1,33 @@
 #include "player.h"
 #include "course.h"
+#include "geom.h"
 #include "input.h"
 #include "time.h"
+#include "shader.h"
 
 namespace Game {
 
-void Player::init(Vec3 pos, float moveSpeed, float turnSpeed, float bounds, const Terrain& terrain) {
-    mPos = pos;
-    mMoveSpeed = moveSpeed;
-    mTurnSpeed = turnSpeed;
-    mBounds = bounds;
+void Player::init(Gfx& gfx, const Course& course, Allocator allocator) {
+    GfxHandle vertShader = gfx.createShader(GfxShaderType::Vertex, OBJECT_VERTEX_SHADER);
+    GfxHandle fragShader = gfx.createShader(GfxShaderType::Fragment, OBJECT_FRAGMENT_SHADER);
+    if (vertShader == GFX_HANDLE_INVALID || fragShader == GFX_HANDLE_INVALID) {
+        return;
+    }
 
-    snapToTerrain(terrain);
+    mProgram = gfx.createProgram(vertShader, fragShader);
+    if (mProgram == GFX_HANDLE_INVALID) {
+        return;
+    }
+
+    snapToTerrain(course.terrain());
+
+    mVertices = ArrayList<float>(allocator);
+    addBox(mVertices, mPos, { 0.4f, 0.5f, 0.3f });
+
+    mBuffer = gfx.createBuffer(mVertices.data(), mVertices.size());
 }
 
-void Player::update(const Input& input, const Terrain& terrain) {
+void Player::update(const Input& input, const Course& course) {
     float dir = 0.0f;
 
     if (input.isDown(InputMask::Left)) {
@@ -30,7 +43,18 @@ void Player::update(const Input& input, const Terrain& terrain) {
 
     mPos.z -= mMoveSpeed * DELTA_TIME;
 
-    snapToTerrain(terrain);
+    snapToTerrain(course.terrain());
+}
+
+void Player::render(Gfx& gfx, const Camera& camera) {
+    Mat4 model = Mat4::identity();
+    model.setPos(mPos);
+
+    gfx.setUniformMat4(mProgram, "uView", camera.view());
+    gfx.setUniformMat4(mProgram, "uViewProj", camera.proj(gfx.aspectRatio()) * camera.view());
+    gfx.setUniformMat4(mProgram, "uModel", model);
+
+    gfx.draw(mProgram, mBuffer, mVertices.size());
 }
 
 void Player::snapToTerrain(const Terrain& terrain) {

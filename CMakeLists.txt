@@ -8,6 +8,7 @@ add_executable(game
     src/course.cpp
     src/err.cpp
     src/game.cpp
+    src/geom.cpp
     src/gfx.cpp
     src/input.cpp
     src/log.cpp

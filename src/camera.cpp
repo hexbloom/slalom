@@ -12,18 +12,8 @@ namespace Game {
 
     void Camera::update(const Player& player) {
         Vec3 playerPos = player.pos();
-
-        mPos = {
-            playerPos.x,
-            playerPos.y + 6.0f,
-            playerPos.z + 8.0f
-        };
-
-        mTarget = {
-            playerPos.x,
-            playerPos.y - 4.0f,
-            playerPos.z - 35.0f
-        };
+        mPos = { playerPos.x, playerPos.y + 6.0f, playerPos.z + 8.0f };
+        mTarget = { playerPos.x, playerPos.y - 4.0f, playerPos.z - 35.0f };
     }
 
     Mat4 Camera::view() const {

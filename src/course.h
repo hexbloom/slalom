@@ -61,6 +61,7 @@ public:
     void render(Gfx& gfx, const Camera& camera);
 
     inline Terrain& terrain() { return mTerrain; };
+    inline const Terrain& terrain() const { return mTerrain; }
 
 private:
     void generateGates(Gfx& gfx, Rand& rand);

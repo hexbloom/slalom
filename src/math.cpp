@@ -289,6 +289,12 @@ Mat4& Mat4::operator*=(Mat4 other) {
     return *this;
 }
 
+void Mat4::setPos(Vec3 pos) {
+    (*this)(0, 3) = pos.x;
+    (*this)(1, 3) = pos.y;
+    (*this)(2, 3) = pos.z;
+}
+
 Mat4 Mat4::perspective(float fovY, float aspect, float nearPlane, float farPlane) {
     float f = 1.0f / tan(fovY * 0.5f);
 
